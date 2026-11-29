@@ -1,0 +1,3 @@
+# The dashboard is one large HTML file. Leave it out of GitHub's language count, so the
+# repo shows as the Python project it is (directories such as Glama read that tag).
+web/index.html linguist-detectable=false
