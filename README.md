@@ -26,7 +26,12 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0A0A0C" alt="MIT license"></a>
 </p>
 
-<!-- Dashboard screenshot or a 10-second clip goes here, in its own PR. -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.png">
+    <img src="docs/images/dashboard-light.png" alt="The Mindhall dashboard: the latest changes, each signed by the AI that made it, which AIs have read the newest change, the next two weeks of dates, and this week's activity by AI">
+  </picture>
+</p>
 
 Every AI app keeps its own memory of you. Tell Claude your launch moved and ChatGPT still has the old date. Claude Code never heard about it at all. So you repeat the same context to every AI, and they still disagree.
 

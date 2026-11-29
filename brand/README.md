@@ -11,6 +11,7 @@ The logo is five dots joined by one line, forming an M: several AIs sharing one 
 | Where there's no room for the name | `mark/mindhall-mark-white.svg` (or `-black` on light) |
 | App icon | `icon/mindhall-icon-1024.png` |
 | Profile picture (X, Discord, GitHub, Product Hunt) | `icon/mindhall-profile-1024.png` |
+| GitHub repo's social preview (1280 × 640, set in Settings → Social preview) | `social/mindhall-github-preview.png` |
 | Browser tab and phone home screen | the files in `favicon/` |
 
 Every logo and mark comes as an SVG and a PNG with the same name. Use the SVG where you can: it stays sharp at any size.
