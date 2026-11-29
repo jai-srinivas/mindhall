@@ -12,6 +12,10 @@ Run it:
 It listens on 127.0.0.1:8765 by default. The address an AI app connects to
 contains the secret: https://<your-public-address>/<secret>/mcp
 Anyone without the secret gets a 404. Keep the full address private.
+
+For an AI app on the same computer, it can also run as a local (stdio) server,
+which the app starts itself. No secret and no web page are involved:
+    MINDHALL_MCP_TRANSPORT=stdio python3 mcp_server.py
 """
 from __future__ import annotations
 
@@ -328,6 +332,16 @@ def add_web_routes(secret: str) -> None:
 
 
 def main() -> None:
+    transport = os.environ.get("MINDHALL_MCP_TRANSPORT", "").strip().lower()
+    if transport == "stdio":
+        # Local mode: the AI app on this computer starts the server and talks to it over
+        # stdin and stdout. There is no address to reach, so no secret and no web page.
+        # Nothing else may write to stdout: it carries the protocol.
+        print(f"Mindhall MCP server on stdio (database: {mind.path})", file=sys.stderr)
+        mcp.run(transport="stdio")
+        return
+    if transport not in ("", "http", "streamable-http"):
+        sys.exit("MINDHALL_MCP_TRANSPORT is either stdio, or left unset for the web server.")
     secret = os.environ.get("MINDHALL_MCP_SECRET", "").strip()
     if len(secret) < 24 or "/" in secret:
         sys.exit(
