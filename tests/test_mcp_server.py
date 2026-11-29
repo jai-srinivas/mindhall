@@ -153,3 +153,54 @@ def test_the_instructions_describe_saved_facts_and_never_steer_the_ai(server):
     text = server.INSTRUCTIONS.lower()
     assert "is right" not in text and "rule" not in text                  # directory policies on steering an AI
     assert "save only what the user actually said" in text
+
+
+def test_local_stdio_mode_needs_no_secret(server, monkeypatch):
+    monkeypatch.setenv("MINDHALL_MCP_TRANSPORT", "stdio")
+    monkeypatch.delenv("MINDHALL_MCP_SECRET", raising=False)
+    runs = []
+    monkeypatch.setattr(server.mcp, "run", lambda **kw: runs.append(kw))
+    server.main()
+    assert runs == [{"transport": "stdio"}]                               # no address, no secret, no web page
+
+
+def test_the_web_server_still_needs_a_secret(server, monkeypatch):
+    monkeypatch.delenv("MINDHALL_MCP_TRANSPORT", raising=False)
+    monkeypatch.delenv("MINDHALL_MCP_SECRET", raising=False)
+    monkeypatch.setattr(server.mcp, "run", lambda **kw: pytest.fail("started without a secret"))
+    with pytest.raises(SystemExit, match="MINDHALL_MCP_SECRET"):
+        server.main()
+
+
+def test_an_unknown_transport_is_refused(server, monkeypatch):
+    monkeypatch.setenv("MINDHALL_MCP_TRANSPORT", "sse")
+    monkeypatch.setattr(server.mcp, "run", lambda **kw: pytest.fail("started an unknown transport"))
+    with pytest.raises(SystemExit, match="stdio"):
+        server.main()
+
+
+def test_a_local_app_can_use_the_tools_over_stdio(tmp_path, monkeypatch):
+    # End to end, as Claude Desktop, Claude Code or Glama's sandbox would run it.
+    import os
+    import anyio
+    from mcp import ClientSession
+    from mcp.client.stdio import StdioServerParameters, stdio_client
+
+    env = {k: v for k, v in os.environ.items() if not k.startswith("MINDHALL_")}
+    env.update(MINDHALL_MCP_TRANSPORT="stdio", MINDHALL_DB=str(tmp_path / "mind.db"))
+    params = StdioServerParameters(command=sys.executable, args=[str(ROOT / "mcp_server.py")], env=env)
+
+    async def session_run():
+        async with stdio_client(params) as (read, write):
+            async with ClientSession(read, write) as session:
+                await session.initialize()
+                names = {t.name for t in (await session.list_tools()).tools}
+                await session.call_tool("mindhall_set_date", {"day": "2026-12-03", "what": "Launch"})
+                return names
+
+    names = anyio.run(session_run)
+    assert names == {"mindhall_read", "mindhall_update_work", "mindhall_set_date", "mindhall_add_note",
+                     "mindhall_remove"}
+    monkeypatch.syspath_prepend(str(ROOT))
+    import engine
+    assert [d["what"] for d in engine.Mind(tmp_path / "mind.db").all_dates(include_past=True)] == ["Launch"]

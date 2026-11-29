@@ -203,6 +203,32 @@ Keep your address private: the secret in it is what protects your memory. Reques
 
 The dashboard loads nothing from other sites and never sends its address on, so the secret in it stays private. Don't share screenshots of the address bar. On your own server the on/off switch goes by the name each app reports, so it's a convenience, not a lock.
 
+### Use it with an AI app on the same computer
+
+Claude Desktop, Claude Code, Cursor and other apps that run on your computer can start Mindhall themselves as a local (stdio) server: no address, no secret and no tunnel, and the same memory file as your Hermes agents. It needs Python with the MCP SDK (`mcp>=2,<3`). Replace `/path/to/mindhall` with the folder that holds `mcp_server.py`, and if your Python with the MCP SDK isn't the default `python3`, give its full path instead.
+
+**Claude Code:**
+
+```bash
+claude mcp add --scope user --env MINDHALL_MCP_TRANSPORT=stdio mindhall -- python3 /path/to/mindhall/mcp_server.py
+```
+
+**Claude Desktop** (Settings → Developer → Edit Config) **or Cursor** (`~/.cursor/mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "mindhall": {
+      "command": "python3",
+      "args": ["/path/to/mindhall/mcp_server.py"],
+      "env": { "MINDHALL_MCP_TRANSPORT": "stdio" }
+    }
+  }
+}
+```
+
+If you set `MINDHALL_DB` for Hermes, add the same value to `env`. Local mode serves no dashboard; run the web server above when you want it.
+
 ### Settings
 
 Set these in a profile's `.env` (`~/.hermes/.env` for the default profile, `~/.hermes/profiles/<name>/.env` for others). Mindhall reads them through Hermes's profile-aware settings, never by opening the file itself.
