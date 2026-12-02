@@ -373,7 +373,7 @@
   .ov-dot.idle { background: var(--line-3); }
   .ov-status .sig { font-size: 14px; }
 
-  /* Needs your eye: the few things worth a look, each one line with a way to act. */
+  /* Worth a look: the few things that need you, each one line with a way to act. */
   .eye-list { display: flex; flex-direction: column; }
   .eye { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line);
     color: var(--text); text-decoration: none; }
@@ -1986,7 +1986,7 @@
       el("div", { class: "ov-row" }, twoWeeks(), activity(7))];
     const names = aiNames(), eye = needsEye(names);
     const eyeShown = eyeAll ? eye : eye.slice(0, EYE_SHOWN), eyeHidden = eye.length - eyeShown.length;
-    const eyePanel = panel("eye-title", "Needs your eye", eye.length ? String(eye.length) : null, null, "eye-panel",
+    const eyePanel = panel("eye-title", "Worth a look", eye.length ? String(eye.length) : null, null, "eye-panel",
       eye.length ? el("div", { class: "eye-list" }, eyeShown.map((x) => el("a", { class: "eye" + (x.cls ? " " + x.cls : ""), href: x.href },
         icon(x.icon), el("span", { class: "eye-text" }, x.text), el("span", { class: "eye-go" }, x.go + " →"))),
         eyeHidden > 0 ? el("button", { class: "more-line", type: "button", "aria-expanded": "false", onclick: () => { eyeAll = true; render(); } },
