@@ -860,7 +860,13 @@
   #view.ob-arrive { animation: ob-arrive .7s cubic-bezier(.16, 1, .3, 1) .12s backwards; }
   @keyframes ob-arrive { from { opacity: 0; transform: translateY(14px); } }
   .ob { position: fixed; inset: 0; z-index: 25; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain;
-    background: var(--bg); color: var(--text); --ob-ease: cubic-bezier(.16, 1, .3, 1); }
+    background: var(--bg); color: var(--text); --ob-ease: cubic-bezier(.16, 1, .3, 1); animation: ob-fade .28s ease-out both; }
+  /* Opening: the screen fades in, then the content rises gently into place. Closing with Skip fades it out. */
+  .ob-top { animation: ob-fade .4s ease-out .06s both; }
+  .ob-main > .ob-col { animation: ob-rise .6s var(--ob-ease) .1s both; }
+  .ob.fading { opacity: 0; transition: opacity .2s ease-in; }
+  @keyframes ob-fade { from { opacity: 0; } }
+  @keyframes ob-rise { from { opacity: 0; transform: translateY(16px) scale(.985); } }
   .ob-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .ob-top { position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 14px clamp(16px, 3vw, 28px); background: var(--bg); }
   .ob-top .brand { padding: 0; }
@@ -3022,6 +3028,7 @@
     };
     refresh(true);   // the dashboard is drawn behind it before it's revealed
     if (how === "done" && flyHome()) { ob.leaving = true; setTimeout(finish, 820); return; }
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { ob.leaving = true; ob.root.classList.add("fading"); setTimeout(finish, 200); return; }
     finish();
   }
   // Finishing: the Mindhall tile flies into the logo in the corner of the dashboard while the setup fades away
