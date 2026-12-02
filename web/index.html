@@ -1412,6 +1412,14 @@
   }
 
   // ---------- the log ----------
+  function diffValue(label, v) {   // dates read as "Fri 11 Dec"; an empty value says so
+    if (!v) return "empty";
+    if (label === "Date" && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
+      const d = new Date(v + "T00:00:00");
+      return isNaN(d) ? v : d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+    }
+    return v;
+  }
   function entry(c, maps, opts) {
     const undoneBy = maps.struck.get(c.id), target = maps.undid.get(c.id);
     const redo = (c.summary || "").startsWith("Undid: ");
@@ -1424,8 +1432,8 @@
           target ? el("button", { class: "ref", type: "button", "aria-label": "Show the change this undid, from " + stamp(target.at),
             onclick: () => showEntry(target.id) }, "see " + stamp(target.at)) : null),
         opts && opts.diff && (c.diff || []).length ? el("div", { class: "diff" }, c.diff.map(([label, from, to]) => el("p", {},
-          el("span", { class: "diff-k" }, label), el("span", { class: "diff-old" }, from || "empty"), el("span", { class: "diff-arrow", "aria-label": "changed to" }, "→"),
-          el("span", { class: "diff-new" }, to || "empty")))) : null,
+          el("span", { class: "diff-k" }, label), el("span", { class: "diff-old" }, diffValue(label, from)), el("span", { class: "diff-arrow", "aria-label": "changed to" }, "→"),
+          el("span", { class: "diff-new" }, diffValue(label, to))))) : null,
         undoneBy ? el("p", { class: "note" }, "Undone by ", sig(undoneBy.by), " · " + stamp(undoneBy.at)) : null),
       el("div", { class: "acts" }, !undoneBy && c.undoable
         ? el("button", { class: "undo", type: "button", "aria-label": redo ? "Redo: " + friendly(c.summary.slice(7), c.room) : "Undo: " + text,
@@ -2702,7 +2710,9 @@
       authors.map((a) => el("button", { class: "chip", type: "button", "aria-pressed": String(agentFilter === a),
         onclick: () => { agentFilter = a; render(); } }, a === "All" ? "Everyone" : sig(a), el("span", { class: "chip-n" }, String(count(a))))));
     const maps = undoMap(state.changes);
-    const list = state.changes.filter((c) => agentFilter === "All" || c.by === agentFilter);
+    // newest first by time (then by id), so each day is one group even if changes arrived out of order
+    const list = state.changes.filter((c) => agentFilter === "All" || c.by === agentFilter)
+      .slice().sort((a, b) => (b.at > a.at ? 1 : b.at < a.at ? -1 : b.id - a.id));
     // One line where you stopped reading last time, above the first entry you had already seen.
     const newest = state.changes[0];
     const since = look && newest && look.id <= newest.id ? look : null;
