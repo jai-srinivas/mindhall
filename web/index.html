@@ -234,8 +234,20 @@
   .chip .sig { font-size: 13.5px; }
   .chip:hover { background: var(--hover); }
   .chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
-  .day-block + .day-block { margin-top: 36px; }
-  .day-title { margin: 0; padding-bottom: 10px; border-bottom: 1px solid var(--line); font: 600 16px/1.3 var(--display); letter-spacing: -.01em; }
+  .day-block + .day-block { margin-top: 20px; }
+  .day-title { margin: 0; font: 600 15.5px/1.3 var(--display); letter-spacing: -.01em; }
+  .day-head { display: flex; align-items: baseline; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .day-head .meta { color: var(--faint); font-size: 13px; }
+  .day-block .log .entry:last-child { border-bottom: 0; padding-bottom: 2px; }
+  .chip-n { margin-left: 7px; color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .chip[aria-pressed="true"] .chip-n { color: var(--muted); }
+  /* An edit shows what it changed: the old value faded and struck, then the new one. */
+  .diff { display: flex; flex-direction: column; gap: 3px; margin-top: 5px; }
+  .diff p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 13px; line-height: 1.45; }
+  .diff-k { color: var(--faint); min-width: 62px; }
+  .diff-old { color: var(--faint); text-decoration: line-through; text-decoration-color: var(--line-3); overflow-wrap: anywhere; }
+  .diff-arrow { color: var(--faint); }
+  .diff-new { color: var(--text); overflow-wrap: anywhere; }
   /* Where you last stopped reading, like the line drawn at a change of watch. */
   .looked { display: flex; align-items: center; gap: 12px; padding: 12px 0 2px; color: var(--you); font-size: 12.5px; font-weight: 600; }
   .looked::after { content: ""; flex: 1; height: 1px; background: currentColor; opacity: .45; }
@@ -1400,6 +1412,14 @@
   }
 
   // ---------- the log ----------
+  function diffValue(label, v) {   // dates read as "Fri 11 Dec"; an empty value says so
+    if (!v) return "empty";
+    if (label === "Date" && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
+      const d = new Date(v + "T00:00:00");
+      return isNaN(d) ? v : d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+    }
+    return v;
+  }
   function entry(c, maps, opts) {
     const undoneBy = maps.struck.get(c.id), target = maps.undid.get(c.id);
     const redo = (c.summary || "").startsWith("Undid: ");
@@ -1411,6 +1431,9 @@
           // A correction points back to the entry it struck, as a logbook does.
           target ? el("button", { class: "ref", type: "button", "aria-label": "Show the change this undid, from " + stamp(target.at),
             onclick: () => showEntry(target.id) }, "see " + stamp(target.at)) : null),
+        opts && opts.diff && (c.diff || []).length ? el("div", { class: "diff" }, c.diff.map(([label, from, to]) => el("p", {},
+          el("span", { class: "diff-k" }, label), el("span", { class: "diff-old" }, diffValue(label, from)), el("span", { class: "diff-arrow", "aria-label": "changed to" }, "→"),
+          el("span", { class: "diff-new" }, diffValue(label, to))))) : null,
         undoneBy ? el("p", { class: "note" }, "Undone by ", sig(undoneBy.by), " · " + stamp(undoneBy.at)) : null),
       el("div", { class: "acts" }, !undoneBy && c.undoable
         ? el("button", { class: "undo", type: "button", "aria-label": redo ? "Redo: " + friendly(c.summary.slice(7), c.room) : "Undo: " + text,
@@ -2054,7 +2077,8 @@
     return [summary, el("div", { class: "mcards" }, cards, adder), recentlyDeleted((g) => g.table === "about", "gone-about")];
   }
 
-  function renderActivity() { return [activity(14), el("div", { class: "act-log" }, renderActivityLog())]; }
+  function renderActivity() { return [activity(14), el("div", { class: "act-log" }, renderActivityLog())]; }   // the trust page: who changed what, old → new, Undo on every change
+
 
   function renderAIs() {
     const rows = aiOrder(aiNames()).map((n) => {   // the ones that need attention first, as on the Overview
@@ -2681,11 +2705,14 @@
     const ais = [...new Set(state.changes.map((c) => c.by))].filter((n) => n !== "You");
     const authors = ["All", ...ais, ...(state.changes.some((c) => c.by === "You") ? ["You"] : [])];
     if (!authors.includes(agentFilter)) agentFilter = "All";
+    const count = (a) => a === "All" ? state.changes.length : state.changes.filter((c) => c.by === a).length;
     const chips = el("div", { class: "chips", role: "group", "aria-label": "Show changes by" },
       authors.map((a) => el("button", { class: "chip", type: "button", "aria-pressed": String(agentFilter === a),
-        onclick: () => { agentFilter = a; render(); } }, a === "All" ? "All" : sig(a))));
+        onclick: () => { agentFilter = a; render(); } }, a === "All" ? "Everyone" : sig(a), el("span", { class: "chip-n" }, String(count(a))))));
     const maps = undoMap(state.changes);
-    const list = state.changes.filter((c) => agentFilter === "All" || c.by === agentFilter);
+    // newest first by time (then by id), so each day is one group even if changes arrived out of order
+    const list = state.changes.filter((c) => agentFilter === "All" || c.by === agentFilter)
+      .slice().sort((a, b) => (b.at > a.at ? 1 : b.at < a.at ? -1 : b.id - a.id));
     // One line where you stopped reading last time, above the first entry you had already seen.
     const newest = state.changes[0];
     const since = look && newest && look.id <= newest.id ? look : null;
@@ -2697,7 +2724,7 @@
         if (newerShown) out.push(el("div", { class: "looked", role: "separator" }, "You last looked " + sinceWhen(since.at)));
       }
       if (since && c.id > since.id) newerShown = true;
-      out.push(entry(c, maps, { clockOnly: true }));
+      out.push(entry(c, maps, { clockOnly: true, diff: true }));
       return out;
     };
     const groups = [];
@@ -2707,8 +2734,8 @@
       groups[groups.length - 1].items.push(c);
     }
     if (!groups.length) return [chips, planHistoryNote(), empty("No changes yet", "Every change your AIs make is listed here, signed with the AI’s name. You can undo any of them.")];
-    return [chips, planHistoryNote(), groups.map((g, i) => el("section", { class: "day-block", "aria-labelledby": "day-" + i },
-      el("h2", { class: "day-title", id: "day-" + i }, g.label),
+    return [chips, planHistoryNote(), groups.map((g, i) => el("section", { class: "day-block panel", "aria-labelledby": "day-" + i },
+      el("div", { class: "day-head" }, el("h2", { class: "day-title", id: "day-" + i }, g.label), el("span", { class: "meta" }, plural(g.items.length, "change", "changes"))),
       el("div", { class: "log" }, g.items.map(withLine))))];
   }
 
