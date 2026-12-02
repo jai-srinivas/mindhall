@@ -699,10 +699,11 @@
   .pop { position: absolute; z-index: 30; top: calc(100% + 8px); right: 0; min-width: 230px; max-width: min(320px, 86vw); padding: 6px;
     border-radius: 14px; border: 1px solid var(--line-2); background: var(--panel); box-shadow: 0 18px 50px -12px rgba(0, 0, 0, .28), 0 2px 6px rgba(0, 0, 0, .06); }
   .pop.wide { min-width: 290px; }
-  .pop-head { padding: 12px 12px 14px; }
-  .pop-who { font-weight: 600; font-size: 15px; overflow-wrap: anywhere; }
+  .pop-head { padding: 12px 12px 12px; }
+  .pop-who { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-weight: 600; font-size: 14.5px; }
+  .pop-name { min-width: 0; overflow-wrap: anywhere; }
   .pop-sub { margin-top: 2px; color: var(--muted); font-size: 13.5px; overflow-wrap: anywhere; }
-  .pop-head .pill { margin-top: 10px; color: var(--text); background: var(--hover); border-color: transparent; }
+  .pop-head .pill { color: var(--text); background: var(--hover); border-color: transparent; font-weight: 600; }
   .pop-sep { height: 1px; margin: 6px 4px; background: var(--line); }
   .pop-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent;
     color: var(--text); font: inherit; font-size: 14.5px; text-align: left; text-decoration: none; cursor: pointer; }
@@ -2312,11 +2313,11 @@
 
   function openProfile(btn) {
     const hosted = !!account, p = planOf();
-    const planWord = p ? (p.subscribed || (p.name === "pro" && !p.trial) ? "Pro plan" : p.trial ? "Pro trial" : "Free plan") : null;
+    const planWord = p ? (p.subscribed || (p.name === "pro" && !p.trial) ? "Pro" : p.trial ? "Trial" : "Free") : null;
     const head = el("div", { class: "pop-head" },
-      el("p", { class: "pop-who" }, hosted ? (account.email || "Your account") : "Mindhall"),
-      hosted ? null : el("p", { class: "pop-sub" }, account === null ? "On your own server" : ""),
-      planWord ? el("span", { class: "pill" }, planWord) : null);
+      el("p", { class: "pop-who" }, el("span", { class: "pop-name" }, hosted ? (account.email || "Your account") : "Mindhall"),
+        planWord ? el("span", { class: "pill" }, planWord) : null),
+      hosted ? null : el("p", { class: "pop-sub" }, account === null ? "On your own server" : ""));
     const theme = storedTheme() || "system";
     const themes = [["system", "Match my device"], ["light", "Light"], ["dark", "Dark"]].map(([v, label]) =>
       ({ label, checked: theme === v, cls: "sub", act: () => setTheme(v) }));
