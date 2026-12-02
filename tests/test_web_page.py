@@ -476,3 +476,17 @@ def test_every_element_the_script_copies_or_looks_up_by_id_exists_in_the_page():
     for ident in set(re.findall(r'document\.getElementById\("([^"]+)"\)', script)):
         assert f'id="{ident}"' in PAGE or f'id: "{ident}"' in script, ident
     assert '<svg class="mark"' in PAGE.split('id="avatar-btn"', 1)[1].split("</button>", 1)[0]   # what the guide copies
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs Node.js to run the page's script")
+def test_overview_cards_keep_their_size_however_much_there_is():
+    # Jai, 2 Dec 2026: cards don't scroll; each shows a few and links on. Needs your eye never drops anything
+    # silently (+N more opens the rest), and Your AIs lists the ones that need attention first, five at most.
+    assert "const EYE_SHOWN = 5;" in PAGE and '"+" + eyeHidden + " more"' in PAGE
+    assert "const AIS_SHOWN = 5;" in PAGE and '"+" + extra + " more · Details →"' in PAGE
+    block = PAGE[PAGE.index("  function aiOrder(names) {"):PAGE.index("  function yourAIs(all) {")]
+    script = r"""
+const states = { A: "ok", B: "behind", C: "never", D: "ok", E: "behind", F: "off" };
+const aiState = (n) => ({ state: states[n] });
+""" + block + "console.log(JSON.stringify(aiOrder(['A', 'B', 'C', 'D', 'E', 'F'])));"
+    assert _run_node(script) == ["B", "E", "C", "A", "D", "F"]   # behind, then never read, then the rest in order

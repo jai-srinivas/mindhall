@@ -403,6 +403,9 @@
   .ai-mini a:first-child { border-top: 0; }
   .ai-mini .st { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
   .ai-mini .st.behind { color: var(--st-parked); font-weight: 600; }
+  .more-line { display: block; width: 100%; margin-top: 2px; padding: 10px 0 0; border: 0; border-top: 1px solid var(--line); background: none;
+    color: var(--muted); font: inherit; font-size: 13px; text-align: left; text-decoration: none; cursor: pointer; }
+  .more-line:hover { color: var(--text); }
 
   /* Coming up and Projects in motion: short lists that link to their pages. */
   .up-list, .move-list { display: flex; flex-direction: column; }
@@ -1882,10 +1885,12 @@
     const behind = live.filter((n) => aiState(n).state === "behind");
     const paused = !!(state.settings && state.settings.paused);
     const last = state.changes.find((c) => c.room !== "AI apps");
+    const ok = live.filter((n) => aiState(n).state === "ok").length, never = live.length - ok - behind.length;
+    const parts = [behind.length ? plural(behind.length, "AI", "AIs") + " behind" : null, ok ? ok + " up to date" : null,
+      never ? never + " not read yet" : null].filter(Boolean).join(", ");
     const sync = !live.length ? [el("span", { class: "ov-dot idle" }), "No AI connected yet"]
-      : behind.length === live.length ? [el("span", { class: "ov-dot warn" }), live.length === 1 ? "Your AI is behind" : "All " + live.length + " AIs are behind"]
-      : behind.length ? [el("span", { class: "ov-dot warn" }), plural(behind.length, "AI", "AIs") + " behind, " + (live.length - behind.length) + " up to date"]
-      : [el("span", { class: "ov-dot" }), live.length === 1 ? "Your AI is up to date" : "All " + live.length + " AIs up to date"];
+      : ok === live.length ? [el("span", { class: "ov-dot" }), live.length === 1 ? "Your AI is up to date" : "All " + live.length + " AIs up to date"]
+      : [el("span", { class: "ov-dot" + (behind.length ? " warn" : ok ? "" : " idle") }), parts.charAt(0).toUpperCase() + parts.slice(1)];
     return el("p", { class: "ov-status" },
       el("a", { href: "#ais" }, sync),
       last ? el("a", { href: "#activity" }, "Last change " + ago(last.at) + " by ", sig(last.by)) : null,
@@ -1903,8 +1908,10 @@
       items.push({ icon: "calendar", cls: "soon", text: [d.what, el("span", { class: "muted" }, " · " + whenLabel(d.day))], go: "Dates", href: "#dates" });
     for (const w of state.work.filter((x) => x.status === "Active" && (idleDays(x) || 0) >= 14))
       items.push({ icon: "folder", text: [w.name, el("span", { class: "muted" }, " hasn’t changed in " + idleDays(w) + " days. Still active?")], go: "Open", href: "#project/" + w.id });
-    return items.slice(0, 5);
+    return items;
   }
+  const EYE_SHOWN = 5;
+  let eyeAll = false;   // "+N more" opened
   function mindPicture(names) {   // up to six AIs around your mind
     const shown = names.slice(0, 6), n = shown.length, W = 320, H = 214, cx = W / 2, cy = 108, R = 78;
     const spots = shown.map((_, i) => {
@@ -1922,15 +1929,22 @@
         sv("text", { class: "mp-init", x: spots[i][0], y: spots[i][1] }, (String(x).trim()[0] || "?").toUpperCase()),
         sv("text", { class: "mp-label", x: spots[i][0], y: spots[i][1] + (spots[i][1] > cy ? 29 : -21) }, x.length > 14 ? x.slice(0, 13) + "…" : x)]));
   }
-  function yourAIs(names) {
+  const AIS_SHOWN = 5;
+  function aiOrder(names) {   // behind first, then not read yet, then the rest as they are (most recent first)
+    const rank = { behind: 0, never: 1, ok: 2, off: 3 };
+    return names.map((n, i) => [n, i]).sort((a, b) => (rank[aiState(a[0]).state] - rank[aiState(b[0]).state]) || a[1] - b[1]).map(([n]) => n);
+  }
+  function yourAIs(all) {
+    const names = aiOrder(all), extra = names.length - AIS_SHOWN;
     return panel("ais-title", "Your AIs", names.length ? (names.some((n) => aiState(n).state === "behind") ? "some behind" : "all in sync") : null,
       el("a", { href: "#ais" }, "Details"), "mind-panel",
       names.length ? [mindPicture(names),
-        el("div", { class: "ai-mini" }, names.map((n) => {
+        el("div", { class: "ai-mini" }, names.slice(0, AIS_SHOWN).map((n) => {
           const a = aiState(n);
           return el("a", { href: "#ais" }, sig(n), el("span", { class: "st" + (a.state === "behind" ? " behind" : "") },
             a.state === "ok" && a.r.reader ? "Up to date · read " + ago(a.r.reader.at) : a.r.status));
-        }))]
+        })),
+        extra > 0 ? el("a", { class: "more-line", href: "#ais" }, "+" + extra + " more · Details →") : null]
         : empty("No AIs yet", "Connect an AI and it joins your mind here."));
   }
   function comingUp() {
@@ -1971,9 +1985,14 @@
       el("div", { class: "ov-row" }, log, syncPanel()),
       el("div", { class: "ov-row" }, twoWeeks(), activity(7))];
     const names = aiNames(), eye = needsEye(names);
+    const eyeShown = eyeAll ? eye : eye.slice(0, EYE_SHOWN), eyeHidden = eye.length - eyeShown.length;
     const eyePanel = panel("eye-title", "Needs your eye", eye.length ? String(eye.length) : null, null, "eye-panel",
-      eye.length ? el("div", { class: "eye-list" }, eye.map((x) => el("a", { class: "eye" + (x.cls ? " " + x.cls : ""), href: x.href },
-        icon(x.icon), el("span", { class: "eye-text" }, x.text), el("span", { class: "eye-go" }, x.go + " →"))))
+      eye.length ? el("div", { class: "eye-list" }, eyeShown.map((x) => el("a", { class: "eye" + (x.cls ? " " + x.cls : ""), href: x.href },
+        icon(x.icon), el("span", { class: "eye-text" }, x.text), el("span", { class: "eye-go" }, x.go + " →"))),
+        eyeHidden > 0 ? el("button", { class: "more-line", type: "button", "aria-expanded": "false", onclick: () => { eyeAll = true; render(); } },
+          "+" + eyeHidden + " more") : null,
+        eyeAll && eye.length > EYE_SHOWN ? el("button", { class: "more-line", type: "button", "aria-expanded": "true", onclick: () => { eyeAll = false; render(); } },
+          "Show less") : null)
         : el("p", { class: "all-clear" }, icon("done"), "All clear. Your AIs are in sync and nothing is due this week."));
     // Rows of two cards with equal heights, so every pair lines up top and bottom.
     return [
