@@ -112,7 +112,12 @@
   .top h1 { margin: 0; font: 650 30px/1.15 var(--display); letter-spacing: -.025em; text-wrap: balance; }
   .top .sub { margin-top: 6px; color: var(--muted); font-size: 15px; text-wrap: balance; text-wrap: pretty; }
   .top .actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
-  .phone-bar { display: none; }
+  .col { min-width: 0; display: flex; flex-direction: column; }
+  /* The top bar: the profile menu in the far right corner of every page (sign out, settings, appearance). */
+  .topbar { position: sticky; top: 0; z-index: 12; display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 clamp(16px, 2.4vw, 28px);
+    background: var(--bg); border-bottom: 1px solid var(--line); }
+  .topbar .menu-btn, .topbar .brand { display: none; }
+  .topbar .pop-wrap { margin-left: auto; }
 
   /* ---------- controls ---------- */
   .btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--panel); cursor: pointer; font-weight: 550; font-size: 14px; white-space: nowrap; }
@@ -708,8 +713,10 @@
   .pop-item[aria-checked="false"] .pop-end { visibility: hidden; }
   .pop-item.sub { padding-left: 40px; }
   .pop-item[aria-expanded="true"] .pop-end { transform: rotate(90deg); }
-  .avatar-btn { padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
-  .avatar-btn:hover .avatar { border-color: var(--line-3); }
+  .avatar-btn { display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 10px 0 4px; border: 0; border-radius: 999px;
+    background: transparent; color: var(--muted); cursor: pointer; }
+  .avatar-btn:hover, .avatar-btn[aria-expanded="true"] { background: var(--hover); color: var(--text); }
+  .avatar-btn > svg { width: 16px; height: 16px; }
   .more-btn { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
   .more-btn:hover, .more-btn[aria-expanded="true"] { background: var(--hover); color: var(--text); }
   .more-btn svg { width: 20px; height: 20px; }
@@ -755,9 +762,9 @@
     aside.side { position: fixed; z-index: 16; left: 0; width: 272px; transform: translateX(-100%); visibility: hidden; transition: transform .22s cubic-bezier(.16, 1, .3, 1), visibility 0s linear .22s; }
     aside.side.open { transform: none; visibility: visible; transition: transform .22s cubic-bezier(.16, 1, .3, 1); }
     .rail-scrim.show { display: block; position: fixed; inset: 0; z-index: 15; border: 0; background: var(--scrim); }
-    .phone-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
-    .phone-bar .brand { padding: 4px 0; }
-    .phone-bar .menu-btn { display: grid; margin: 0; width: 36px; height: 36px; border: 1px solid var(--line-2); }
+    .topbar .brand { display: flex; padding: 4px 0; }
+    .topbar .menu-btn { display: grid; margin: 0; width: 36px; height: 36px; border: 1px solid var(--line-2); }
+    main { padding-top: 24px; }
     .menu-btn svg { width: 18px; height: 18px; }
     .top { align-items: center; gap: 12px; margin-bottom: 28px; }
     .top h1 { font-size: 26px; }
@@ -953,19 +960,21 @@
     </div>
   </aside>
   <button class="rail-scrim" id="rail-scrim" type="button" tabindex="-1" aria-label="Close navigation"></button>
+  <div class="col">
+  <div class="topbar">
+    <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open navigation" aria-controls="side" aria-expanded="false"></button>
+    <div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path class="line" d="M12 49L20 15L32 37L44 15L52 49"/><circle cx="12" cy="49" r="5.75"/><circle cx="20" cy="15" r="5.75"/><circle cx="44" cy="15" r="5.75"/><circle cx="52" cy="49" r="5.75"/><circle cx="32" cy="37" r="7.25"/></svg>Mindhall</div>
+    <span class="pop-wrap"><button class="avatar-btn" id="avatar-btn" type="button" aria-label="Your account, settings and sign out" aria-haspopup="menu" aria-expanded="false"><span class="avatar" id="avatar"></span></button></span>
+  </div>
   <main>
-    <div class="phone-bar">
-      <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open navigation" aria-controls="side" aria-expanded="false"></button>
-      <div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path class="line" d="M12 49L20 15L32 37L44 15L52 49"/><circle cx="12" cy="49" r="5.75"/><circle cx="20" cy="15" r="5.75"/><circle cx="44" cy="15" r="5.75"/><circle cx="52" cy="49" r="5.75"/><circle cx="32" cy="37" r="7.25"/></svg>Mindhall</div>
-    </div>
     <header class="top">
       <div class="heading"><h1 id="title">Overview</h1><p class="sub" id="subtitle"></p></div>
-      <div class="actions"><span id="page-act"></span><button class="btn primary" id="open-new" type="button">New</button>
-        <span class="pop-wrap"><button class="avatar-btn" id="avatar-btn" type="button" aria-label="Your account and settings" aria-haspopup="menu" aria-expanded="false"><span class="avatar" id="avatar"></span></button></span></div>
+      <div class="actions"><span id="page-act"></span><button class="btn primary" id="open-new" type="button">New</button></div>
     </header>
     <div class="banner" id="banner" role="alert">Can’t reach your mind right now. Retrying automatically…</div>
     <div id="view"></div>
   </main>
+  </div>
 </div>
 
 <div class="scrim" id="new-scrim"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="new-title">
@@ -2328,6 +2337,7 @@
     if (hosted) items.push(null, { label: "Sign out", icon: "logout", act: signOut });
     popMenu(btn, items, "wide");
   }
+  document.getElementById("avatar-btn").append(icon("chev"));
   document.getElementById("avatar-btn").addEventListener("click", (e) => openProfile(e.currentTarget));
 
   function renderWorkTable() {
