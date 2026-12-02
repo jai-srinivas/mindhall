@@ -47,7 +47,9 @@ def test_inline_styles_only_take_fixed_values():
     styles = re.findall(r'[{,]\s*style:\s*([^,}]+)', script)
     assert styles
     for style in styles:
-        assert re.fullmatch(r'"background:"\s*\+\s*inkFor\(name\)|"width:"\s*\+\s*\(40 \+ i \* 10\)\s*\+\s*"%"', style.strip()), style
+        assert re.fullmatch(r'"background:"\s*\+\s*inkFor\(name\)|"width:"\s*\+\s*\(40 \+ i \* 10\)\s*\+\s*"%"|"width:"\s*\+\s*pct\s*\+\s*"%"', style.strip()), style
+    # a usage bar's width is a whole number from 0 to 100, worked out here, never text from the server
+    assert "const pct = part === null ? null : Math.round(Math.min(1, Math.max(0, part)) * 100);" in script
 
 
 def _log_logic() -> str:
@@ -193,12 +195,12 @@ console.log(JSON.stringify({ fromServer, fallback: dailyRows().sort((a, b) => (a
 
 
 def test_the_logo_is_drawn_in_the_page_itself():
-    # The mark (five dots joined by one line) appears in the browser-tab icon, the rail and the phone bar,
-    # always drawn inline so nothing is fetched for it.
-    assert PAGE.count("M12 49L20 15L32 37L44 15L52 49") == 3
+    # The mark (five dots joined by one line) appears in the browser-tab icon and the top-right menu button
+    # (Jai, 2 Dec 2026: no logo at the top left), always drawn inline so nothing is fetched for it.
+    assert PAGE.count("M12 49L20 15L32 37L44 15L52 49") == 2
     icon = re.search(r'<link rel="icon" href="([^"]+)">', PAGE).group(1)
     assert icon.startswith("data:image/svg+xml,")
-    assert PAGE.count('<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path class="line"') == 2
+    assert PAGE.count('<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path class="line"') == 1
     for old in ('class="orbit"', "--mark-ring", "--mark-orbit", "--mark-core"):
         assert old not in PAGE, old
 
@@ -206,8 +208,8 @@ def test_the_logo_is_drawn_in_the_page_itself():
 def test_there_is_no_brand_colour():
     # No brand colour (Jai, 21 Nov 2026): buttons, active icons, switches and focus rings use the text
     # colour, and "You" writes in it too. Lavender was dropped because Mem0 uses almost the same colour.
-    assert PAGE.count("--accent: #eeedf6;") == 2 and PAGE.count("--accent: #15161f;") == 1
-    assert PAGE.count("--you: #eeedf6;") == 2 and PAGE.count("--you: #15161f;") == 1
+    assert PAGE.count("--accent: #e3e2e0;") == 2 and PAGE.count("--accent: #15161f;") == 1
+    assert PAGE.count("--you: #e3e2e0;") == 2 and PAGE.count("--you: #15161f;") == 1
     low = PAGE.lower()
     for lavender in ("b9a6f4", "6d55d6", "8b73e6", "185, 166, 244", "109, 85, 214"):
         assert lavender not in low, lavender
@@ -224,7 +226,9 @@ def test_names_are_plain_text_with_a_small_ink_dot():
 def test_the_logo_is_black_and_white():
     # No brand colour (Jai, 21 Nov 2026): the mark is the text colour in both themes, and the tab icon is
     # a white M on a black tile. Lavender was dropped because Mem0 uses almost the same colour.
-    assert PAGE.count("--logo: #eeedf6;") == 2 and PAGE.count("--logo: #15161f;") == 1
+    assert PAGE.count("--logo: #e3e2e0;") == 2 and PAGE.count("--logo: #15161f;") == 1
+    # dark mode is neutral grey like Notion's (Jai, 2 Dec 2026): the text, accent and logo are one colour
+    assert PAGE.count("--text: #e3e2e0;") == 2 and PAGE.count("--bg: #191919;") == 2
     icon = re.search(r'<link rel="icon" href="([^"]+)">', PAGE).group(1)
     assert "%230A0A0C" in icon and "%23F6F4EF" in icon
     assert "b9a6f4" not in icon.lower() and "B9A6F4" not in icon
@@ -261,22 +265,23 @@ console.log(JSON.stringify({ names: aiNames(), off: ["chatgpt", " ChatGPT ", "He
 
 def test_plans_show_only_when_the_hosted_server_sends_one():
     # Upgrade and billing go through our own server, which answers with the address; the page holds none.
-    assert 'go("billing/checkout", { interval: o.interval })' in PAGE and 'go("billing/portal")' in PAGE
-    assert "location.href = r.url" in PAGE and "dodopayments" not in PAGE.lower()
-    assert "hosted && account.plan ? planPanel(account.plan) : null" in PAGE
+    assert 'toPayments("billing/checkout", { interval: o.interval })' in PAGE and 'toPayments("billing/portal")' in PAGE
+    assert "location.href = r.url" in PAGE and "dodopayments" not in PAGE.lower() and "polar.sh" not in PAGE
+    assert '{ id: "billing", group: "Management", label: "Billing & Usage", icon: "card", plan: true' in PAGE
+    assert "(!p.plan || (account && account.plan))" in PAGE
     assert 'c.off_reason === "plan" ? PLAN_OFF_LINE : OFF_LINE' in PAGE
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs Node.js to run the page's script")
 def test_plan_buttons_go_under_the_text_on_narrower_screens():
     # the hosted upgrade buttons are wide ("Yearly: $10/month, billed $120 a year"), so they must not squeeze the text
-    assert 'srow(title, text, controls, "srow-plan")' in PAGE
-    assert "@media (max-width: 1100px) { .srow-plan { grid-template-columns: minmax(0, 1fr); }" in PAGE
+    assert ".plan-ctl { display: flex; flex-wrap: wrap;" in PAGE
+    assert ".plan-card { grid-template-columns: minmax(0, 1fr); padding: 20px; }" in PAGE   # narrow screens: buttons go under
 
 
 def test_plan_limits_follow_the_plan_and_default_to_none():
     plural = re.search(r"  const plural = .*;\n", PAGE).group(0)
-    block = PAGE[PAGE.index("  const planOf = "):PAGE.index("  function planPanel(p) {")]
+    block = PAGE[PAGE.index("  const planOf = "):PAGE.index("  function planHistoryNote() {")]
     script = "let state = null, account = null;\n" + plural + block + r"""
 const live = [{ off: false }, { off: false }, { off: true }];
 const out = { selfHosted: [restoreDays(), aisMeta(live), planOf()] };
@@ -373,8 +378,8 @@ console.log(JSON.stringify(out));
 def test_setup_is_hosted_only_and_reachable_from_settings():
     assert "if (ob.root || !account || !account.mcp_url) return;" in PAGE       # needs the hosted address
     assert "if (shouldAutoSetup(account, setupMem)) openSetup(true);" in PAGE
-    assert 'onclick: () => openSetup(false) }, "Open the guide")' in PAGE       # Settings → Help and about
-    assert 'onclick: () => openSetup(false) }, "Walk me through it, step by step")' in PAGE
+    assert 'onclick: () => openSetup(false) }, icon("plus"), "Add connection")' in PAGE   # Settings → Connections
+    assert 'onclick: () => openSetup(false) }, "Connect")' in PAGE                           # each app not connected yet
     assert 'onclick: () => openSetup(false) }, "Connect your first AI")' in PAGE   # an empty Overview
     # the steps match the website's guides, which they link to
     for app in ("chatgpt", "claude", "claude-code", "grok"):
@@ -407,3 +412,51 @@ console.log(JSON.stringify({
 }));
 """
     assert _run_node(script) == {"order": ["chatgpt", "grok"], "none": [], "fresh": "Claude", "nothing": None, "first": "ChatGPT"}
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs Node.js to run the page's script")
+def test_settings_shows_only_the_pages_this_server_can_offer():
+    # Redesigned 2 Dec 2026 (Jai's design): Settings has its own menu. Self-hosted has no account, so no
+    # Account, Security or Billing; Billing needs a plan from the hosted server.
+    block = PAGE[PAGE.index("  const SET_PAGES = ["):PAGE.index("  function renderSetNav() {")]
+    script = "let account;\n" + block + r"""
+const ids = () => setPages().map((p) => p.id);
+const out = {};
+account = undefined; out.unknown = currentSetPage();
+account = null; out.selfHosted = ids(); setPage = "billing"; out.selfFallback = currentSetPage().id;
+account = { connections: [] }; out.noPlan = ids();
+account = { connections: [], plan: { name: "free" } }; out.hosted = ids();
+setPage = null; out.hostedFirst = currentSetPage().id; setPage = "privacy"; out.chosen = currentSetPage().id;
+console.log(JSON.stringify(out));
+"""
+    out = _run_node(script)
+    assert out["unknown"] is None                                       # not known yet: a skeleton, never the wrong page
+    assert out["selfHosted"] == ["preferences", "memory", "connections", "privacy"]
+    assert out["selfFallback"] == "preferences"                         # a hosted-only address falls back
+    assert out["noPlan"] == ["account", "preferences", "memory", "connections", "security", "privacy"]
+    assert out["hosted"] == ["account", "preferences", "memory", "connections", "security", "privacy", "billing"]
+    assert out["hostedFirst"] == "account" and out["chosen"] == "privacy"
+
+
+def test_settings_has_a_way_back_and_its_own_addresses():
+    assert 'el("a", { class: "set-back", href: "#" + backTo' in PAGE and '"Back")' in PAGE
+    assert r"st = /^settings(?:\/([a-z]+))?$/.exec(hash)" in PAGE
+    assert 'if (view !== "settings") backTo = view === "overview" ? "overview" : hash;' in PAGE
+    assert '<nav class="set-nav" id="set-nav" aria-label="Settings"></nav>' in PAGE
+    assert '<a class="paused-note" id="paused-note" href="#settings/memory" hidden>' in PAGE
+
+
+def test_settings_only_offers_what_mindhall_really_does():
+    # Controls from the design that Mindhall doesn't have were left out, not shown as fake switches.
+    for fake in ("Two-factor", "MCP access token", "MCP credentials", "Date format", "Conflict handling", "Duplicate detection",
+                 "Clear activity history", "Weekly memory summary", "Demo workspace"):
+        assert fake not in PAGE, fake
+    assert 'srow("AI training", "Never. Mindhall doesn’t use your memories to train AI models.")' in PAGE   # a fact, not a switch
+    assert 'srow("Save new memories"' in PAGE and "(on) => setPaused(!on)" in PAGE                         # = Pause saving
+
+
+def test_menus_close_and_sign_out_is_hosted_only():
+    assert 'if (e.key === "Escape" && popEl) { e.preventDefault(); closePop(true); return; }' in PAGE
+    assert "if (popEl && !popEl.contains(e.target) && !popEl.anchor.contains(e.target)) closePop(false);" in PAGE
+    assert 'if (hosted) items.push(null, { label: "Sign out", icon: "logout", act: signOut });' in PAGE
+    assert 'document.querySelector(".scrim.open, .pop") !== null' in PAGE   # no redraw while a menu is open
