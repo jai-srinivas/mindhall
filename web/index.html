@@ -189,15 +189,19 @@
   .empty p { max-width: 64ch; }
 
   /* ---------- tables ---------- */
-  .table { border-top: 1px solid var(--line); overflow-x: auto; }
+  .table { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
   .tr { display: grid; align-items: center; min-height: 44px; border-bottom: 1px solid var(--line); }
-  .tr.head { min-height: 36px; color: var(--faint); font-size: 12.5px; font-weight: 600; letter-spacing: .01em; }
+  .tr.head { min-height: 38px; color: var(--faint); font-size: 12px; font-weight: 600; letter-spacing: .02em; background: var(--rail); }
+  .tr.head > div:first-child { padding-left: 16px; }
+  .tr:not(.head) > :first-child { padding-left: 16px; }   /* names line up under the header */
+  .table > .tr:last-child, .table > .add-row:last-child { border-bottom: 0; }
   .tr.head > div { padding: 0 8px; }
   .tr:not(.head):not(.adder):hover { background: var(--hover); }
   .tr.past .cell { color: var(--faint); }
-  .work-grid { grid-template-columns: minmax(160px, 1.2fr) 112px minmax(180px, 1.7fr) 136px 72px; }
-  .date-grid { grid-template-columns: 164px 112px minmax(0, 1fr) 136px 40px; }
-  .by { display: flex; align-items: center; min-width: 0; padding: 0 8px; }
+  .work-grid { grid-template-columns: minmax(160px, 1.2fr) 118px minmax(180px, 1.7fr) 170px 72px; }
+  .date-grid { grid-template-columns: 164px 112px minmax(0, 1fr) 170px 40px; }
+  .by { display: flex; align-items: baseline; gap: 8px; min-width: 0; padding: 0 8px; }
+  .by-ago { color: var(--faint); font-size: 12.5px; white-space: nowrap; }
   .by .sig { position: relative; top: 1px; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .table .empty { padding-left: 8px; padding-right: 8px; }
   .cell { width: 100%; min-height: 44px; padding: 0 8px; border: 0; border-radius: 6px; background-color: transparent; outline: none; text-overflow: ellipsis; }
@@ -213,17 +217,18 @@
   .datecell:focus-within .date-text { visibility: hidden; }
   .datecell ::-webkit-calendar-picker-indicator { opacity: .55; cursor: pointer; }
   .tr.past .date-text, .table.muted .date-text { color: var(--faint); }
-  .pill { appearance: none; -webkit-appearance: none; margin: 0; padding: 3px 26px 3px 8px; border: 0; border-radius: 6px; font-size: 14px; font-weight: 600; color: var(--text); cursor: pointer; width: max-content; background: none; }
-  .pill:hover, .pill:focus { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M2 4l3 3 3-3' fill='none' stroke='%238f8fa3' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 8px center, var(--press); }
+  .pill { appearance: none; -webkit-appearance: none; margin: 0; padding: 3px 26px 3px 22px; border: 0; border-radius: 6px; font-size: 13.5px; font-weight: 550; color: var(--text); cursor: pointer; width: max-content;
+    background: radial-gradient(circle at 10px 50%, currentColor 3px, transparent 3.6px); }   /* a small dot before the word */
+  .pill:hover, .pill:focus { background: radial-gradient(circle at 10px 50%, currentColor 3px, transparent 3.6px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M2 4l3 3 3-3' fill='none' stroke='%238f8fa3' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 8px center, var(--press); }
   .pill.Active { color: var(--st-active); }
   .pill.Parked { color: var(--st-parked); }
   .pill.Done { color: var(--faint); }
   .tr .when { margin: 0 8px; }
-  .add-row { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 40px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--faint); font-size: 14px; cursor: pointer; }
+  .add-row { display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: 100%; min-height: 42px; padding: 0 16px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--faint); font-size: 13.5px; cursor: pointer; }
   .add-row:hover, .add-row:focus-visible { background: var(--hover); color: var(--text); }
   .add-row svg { width: 16px; height: 16px; }
-  .add-row .lbl { max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; transition: max-width .2s cubic-bezier(.16, 1, .3, 1), opacity .2s ease-out; }
-  .add-row:hover .lbl, .add-row:focus-visible .lbl { max-width: 220px; opacity: 1; }
+  .add-row .lbl { white-space: nowrap; }
   .past-block { margin-top: 40px; }
   .past-title { margin: 0 0 8px; font: 600 15px/1.3 var(--display); color: var(--muted); }
   .table.muted .cell, .table.muted .when { color: var(--faint); }
@@ -847,7 +852,7 @@
   .plan-amt { color: var(--text); font: 650 28px/1 var(--display); letter-spacing: -.02em; }
   .plan-ctl { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
   .plan-notice { grid-column: 1 / -1; color: var(--st-parked); font-weight: 600; font-size: 14px; }
-  .pill { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--line-2);
+  .badge { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--line-2);
     color: var(--muted); font: 500 12px/1 var(--ui); white-space: nowrap; }
   .usage { margin: 12px 0; padding: 16px 22px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--panel); }
   .usage-head { display: flex; justify-content: space-between; gap: 16px; }
@@ -866,7 +871,7 @@
   .pop-who { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-weight: 600; font-size: 14.5px; }
   .pop-name { min-width: 0; overflow-wrap: anywhere; }
   .pop-sub { margin-top: 2px; color: var(--muted); font-size: 13.5px; overflow-wrap: anywhere; }
-  .pop-head .pill { color: var(--text); background: var(--hover); border-color: transparent; font-weight: 600; }
+  .pop-head .badge { color: var(--text); background: var(--hover); border-color: transparent; font-weight: 600; }
   .pop-sep { height: 1px; margin: 6px 4px; background: var(--line); }
   .pop-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent;
     color: var(--text); font: inherit; font-size: 14.5px; text-align: left; text-decoration: none; cursor: pointer; }
@@ -1291,7 +1296,7 @@
   const sig = (name) => el("span", { class: "sig" }, name === "You" ? name
     : [el("span", { class: "sig-dot", "aria-hidden": "true", style: "background:" + inkFor(name) }), name]);
   const byCell = (item) => el("div", { class: "by", title: item.by ? "Last changed by " + item.by + (item.changed_at ? " · " + new Date(item.changed_at).toLocaleString() : "") : null },
-    item.by ? sig(item.by) : null);
+    item.by ? sig(item.by) : null, item.changed_at ? el("span", { class: "by-ago" }, ago(item.changed_at)) : null);
   const isEditing = () => { const a = document.activeElement; return a && (a.classList.contains("cell") || a.classList.contains("pill")); };
   const overlayOpen = () => document.querySelector(".scrim.open, .pop") !== null;   // a dialog, or a menu that's open
 
@@ -2550,7 +2555,7 @@
       ? el("button", { class: "btn primary", type: "button", onclick: toPayments("billing/portal") }, "Manage billing")
       : (p.offers || []).map((o, i) => el("button", { class: "btn" + (i ? "" : " primary"), type: "button", onclick: toPayments("billing/checkout", { interval: o.interval }) }, o.label));
     return el("div", { class: "plan-card" },
-      el("div", {}, el("p", { class: "plan-name" }, name, badge ? el("span", { class: "pill" }, badge) : null),
+      el("div", {}, el("p", { class: "plan-name" }, name, badge ? el("span", { class: "badge" }, badge) : null),
         el("p", { class: "plan-line" }, line),
         p.price ? el("p", { class: "plan-price" }, el("span", { class: "plan-amt" }, p.price), p.per ? " / " + p.per : null) : null),
       el("div", { class: "plan-ctl" }, controls),
@@ -2640,7 +2645,7 @@
     const planWord = p ? (p.subscribed || (p.name === "pro" && !p.trial) ? "Pro" : p.trial ? "Trial" : "Free") : null;
     const head = el("div", { class: "pop-head" },
       el("p", { class: "pop-who" }, el("span", { class: "pop-name" }, hosted ? (account.email || "Your account") : "Mindhall"),
-        planWord ? el("span", { class: "pill" }, planWord) : null),
+        planWord ? el("span", { class: "badge" }, planWord) : null),
       hosted ? null : el("p", { class: "pop-sub" }, account === null ? "On your own server" : ""));
     const theme = storedTheme() || "system";
     const themes = [["system", "Match my device"], ["light", "Light"], ["dark", "Dark"]].map(([v, label]) =>
@@ -2663,7 +2668,7 @@
 
   function renderWorkTable() {
     const head = el("div", { class: "tr head work-grid" }, el("div", {}, "Name"), el("div", {}, "Status"), el("div", {}, "Up next"),
-      el("div", {}, "Signed"), el("div"));
+      el("div", {}, "Last change"), el("div"));
     const rows = state.work.map((w) => el("div", { class: "tr work-grid", "data-key": "work-" + w.id },
       cell(w.name, (v) => save("PATCH", "work/" + w.id, { name: v }, "Renamed."), { label: "Project name", required: true }),
       statusPill(w.status, (v) => save("PATCH", "work/" + w.id, { status: v }, "Status set to " + v + "."), "Status of " + w.name),
@@ -2673,7 +2678,7 @@
         delBtn("Delete " + w.name, w.name, () => save("DELETE", "work/" + w.id, null, "Removed " + w.name + ".")))));
     const name = cell("", () => true, { label: "New project name", placeholder: "Project, client or course" });
     const step = cell("", () => true, { label: "Up next for the new project", placeholder: "Up next (optional)" });
-    const adder = addRow("work", "Add a project", "work-grid", [name, el("div"), step, el("div", { class: "by" })], async () => {
+    const adder = addRow("work", "New project", "work-grid", [name, el("div"), step, el("div", { class: "by" })], async () => {
       const n = name.value.trim(); if (!n) { toast("Give the project a name.", null, true); return false; }
       return save("POST", "work", { name: n, next_step: step.value.trim() }, "Added " + n + "."); });
     return [el("div", { class: "table" }, head,
@@ -2700,7 +2705,7 @@
       return save("POST", "date", { day: dayInput.value, what: w, work: work || "" }, "Added " + w + "."); });
   }
   function renderDatesList() {
-    const head = el("div", { class: "tr head date-grid" }, el("div", {}, "Date"), el("div", {}, "When"), el("div", {}, "Event"), el("div", {}, "Signed"), el("div"));
+    const head = el("div", { class: "tr head date-grid" }, el("div", {}, "Date"), el("div", {}, "When"), el("div", {}, "Event"), el("div", {}, "Last change"), el("div"));
     const up = state.dates.filter((d) => daysUntil(d.day) >= 0), past = state.dates.filter((d) => daysUntil(d.day) < 0).reverse();
     return [el("div", { class: "table" }, head,
       up.length ? up.map(dateRow) : empty("Nothing coming up", "Add a date below, or tell any AI."),
