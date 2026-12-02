@@ -480,7 +480,7 @@ def test_every_element_the_script_copies_or_looks_up_by_id_exists_in_the_page():
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs Node.js to run the page's script")
 def test_overview_cards_keep_their_size_however_much_there_is():
-    # Jai, 2 Dec 2026: cards don’t scroll; each shows a few and links on. Worth a look never drops anything
+    # Jai, 2 Dec 2026: cards don’t scroll; each shows a few and links on. For you never drops anything
     # silently (+N more opens the rest), and Your AIs lists the ones that need attention first, five at most.
     assert "const EYE_SHOWN = 5;" in PAGE and '"+" + eyeHidden + " more"' in PAGE
     assert "const AIS_SHOWN = 5;" in PAGE and '"+" + extra + " more · Details →"' in PAGE
