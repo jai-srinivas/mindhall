@@ -362,7 +362,7 @@
 
   /* ---------- visual views ---------- */
   .ov-row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 20px; margin-top: 20px; align-items: start; }
-  .ov-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  .ov-row.ov-eq { align-items: stretch; }   /* the two cards in a row are the same height */
 
   /* The status line: are my AIs in sync, and what changed last. */
   .ov-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin: -14px 0 22px; color: var(--muted); font-size: 14px; }
@@ -858,7 +858,7 @@
 
   /* ---------- narrower screens ---------- */
   @media (max-width: 1000px) { .two { grid-template-columns: 1fr; gap: 0; } .two > .block + .block { margin-top: 48px; }
-    .ov-row.ov-main { grid-template-columns: minmax(0, 1fr); } }
+    .ov-row.ov-eq { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 860px) {
     .app { grid-template-columns: minmax(0, 1fr); }
     aside.side { position: fixed; z-index: 16; left: 0; width: 272px; transform: translateX(-100%); visibility: hidden; transition: transform .22s cubic-bezier(.16, 1, .3, 1), visibility 0s linear .22s; }
@@ -1971,16 +1971,16 @@
       el("div", { class: "ov-row" }, log, syncPanel()),
       el("div", { class: "ov-row" }, twoWeeks(), activity(7))];
     const names = aiNames(), eye = needsEye(names);
+    const eyePanel = panel("eye-title", "Needs your eye", eye.length ? String(eye.length) : null, null, "eye-panel",
+      eye.length ? el("div", { class: "eye-list" }, eye.map((x) => el("a", { class: "eye" + (x.cls ? " " + x.cls : ""), href: x.href },
+        icon(x.icon), el("span", { class: "eye-text" }, x.text), el("span", { class: "eye-go" }, x.go + " →"))))
+        : el("p", { class: "all-clear" }, icon("done"), "All clear. Your AIs are in sync and nothing is due this week."));
+    // Rows of two cards with equal heights, so every pair lines up top and bottom.
     return [
       overviewStatus(names),
-      el("div", { class: "ov-row ov-main" },
-        el("div", { class: "ov-col" },
-          panel("eye-title", "Needs your eye", eye.length ? String(eye.length) : null, null, "eye-panel",
-            eye.length ? el("div", { class: "eye-list" }, eye.map((x) => el("a", { class: "eye" + (x.cls ? " " + x.cls : ""), href: x.href },
-              icon(x.icon), el("span", { class: "eye-text" }, x.text), el("span", { class: "eye-go" }, x.go + " →"))))
-              : el("p", { class: "all-clear" }, icon("done"), "All clear. Your AIs are in sync and nothing is due this week.")),
-          log, inMotion()),
-        el("div", { class: "ov-col" }, yourAIs(names), comingUp(), activity(7)))];
+      el("div", { class: "ov-row ov-eq" }, eyePanel, comingUp()),
+      el("div", { class: "ov-row ov-eq" }, log, yourAIs(names)),
+      el("div", { class: "ov-row ov-eq" }, inMotion(), activity(7))];
   }
 
   function renderWork() {
