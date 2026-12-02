@@ -378,8 +378,8 @@
   .eye { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line);
     color: var(--text); text-decoration: none; }
   .eye:first-child { border-top: 0; }
-  .eye svg { width: 18px; height: 18px; color: var(--st-parked); }
-  .eye.soon svg { color: var(--soon); }
+  .eye svg { width: 18px; height: 18px; color: var(--faint); }
+  .eye.behind svg { color: var(--st-parked); }   /* the one real problem: an AI that's behind */
   .eye-text { min-width: 0; font-size: 14px; line-height: 1.45; }
   .eye-text .muted { color: var(--muted); }
   .eye-go { color: var(--muted); font-size: 13px; white-space: nowrap; }
@@ -414,11 +414,11 @@
   .up-cal { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 50px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--bg); }
   .up-cal .m { color: var(--faint); font: 600 10.5px/1 var(--ui); letter-spacing: .06em; text-transform: uppercase; }
   .up-cal .d { margin-top: 3px; font: 650 18px/1 var(--display); font-variant-numeric: tabular-nums; }
-  .up-item.soon .up-cal { border-color: color-mix(in srgb, var(--soon) 45%, var(--line-2)); }
-  .up-item.soon .up-cal .m { color: var(--soon); }
+  .up-item.soon .up-cal { border-color: var(--line-3); }
+  .up-item.soon .up-cal .m { color: var(--text); }
   .up-what { font-size: 14px; font-weight: 550; overflow-wrap: anywhere; }
   .up-when { color: var(--muted); font-size: 12.5px; }
-  .up-item.soon .up-when { color: var(--soon); font-weight: 600; }
+  .up-item.soon .up-when { color: var(--text); font-weight: 600; }
   .move-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 11px 0; border-top: 1px solid var(--line); color: var(--text); text-decoration: none; }
   .move-item:first-child { border-top: 0; }
   .move-name { font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
@@ -1894,7 +1894,7 @@
     return el("p", { class: "ov-status" },
       el("a", { href: "#ais" }, sync),
       last ? el("a", { href: "#activity" }, "Last change " + ago(last.at) + " by ", sig(last.by)) : null,
-      paused ? el("a", { href: "#settings/memory" }, el("span", { class: "ov-dot warn" }), "Saving paused") : null);
+      paused ? el("a", { href: "#settings/memory" }, el("span", { class: "ov-dot idle" }), "Saving paused") : null);
   }
   function needsEye(names) {
     const items = [];
@@ -1902,10 +1902,10 @@
       items.push({ icon: "lock", text: ["Saving is paused. ", el("span", { class: "muted" }, "Your AIs can read your mind but not change it.")], go: "Turn on", href: "#settings/memory" });
     for (const n of names) {
       const a = aiState(n);
-      if (a.state === "behind") items.push({ icon: "log", text: [sig(n), el("span", { class: "muted" }, (a.r.missed === 1 ? " hasn’t read the latest change." : " hasn’t read the latest " + a.r.missed + " changes."))], go: "See", href: "#ais" });
+      if (a.state === "behind") items.push({ icon: "log", cls: "behind", text: [sig(n), el("span", { class: "muted" }, (a.r.missed === 1 ? " hasn’t read the latest change." : " hasn’t read the latest " + a.r.missed + " changes."))], go: "See", href: "#ais" });
     }
     for (const d of state.dates.filter((x) => daysUntil(x.day) >= 0 && daysUntil(x.day) <= 7))
-      items.push({ icon: "calendar", cls: "soon", text: [d.what, el("span", { class: "muted" }, " · " + whenLabel(d.day))], go: "Dates", href: "#dates" });
+      items.push({ icon: "calendar", text: [d.what, el("span", { class: "muted" }, " · " + whenLabel(d.day))], go: "Dates", href: "#dates" });
     for (const w of state.work.filter((x) => x.status === "Active" && (idleDays(x) || 0) >= 14))
       items.push({ icon: "folder", text: [w.name, el("span", { class: "muted" }, " hasn’t changed in " + idleDays(w) + " days. Still active?")], go: "Open", href: "#project/" + w.id });
     return items;
