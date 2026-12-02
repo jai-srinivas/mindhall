@@ -375,6 +375,39 @@
   /* ---------- visual views ---------- */
   .ov-row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 20px; margin-top: 20px; align-items: start; }
   .ov-row.ov-eq { align-items: stretch; }
+  /* Projects: one card per status; each project one row that opens its page. */
+  .pl-group + .pl-group { margin-top: 20px; }
+  .pl-head { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .pl-head h2 { margin: 0; font: 600 15.5px/1.3 var(--display); letter-spacing: -.01em; }
+  .pl-head .meta { color: var(--faint); font-size: 13px; }
+  .pl-head.folded { padding-bottom: 0; border-bottom: 0; }
+  .pl-fold { margin-left: auto; font-size: 13px; color: var(--muted); }
+  .pl-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line-3); }
+  .pl-dot.Active { background: var(--st-active); } .pl-dot.Parked { background: var(--st-parked); }
+  .pl-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 220px) 150px 18px; align-items: center; gap: 4px 20px; padding: 13px 0;
+    border-top: 1px solid var(--line); color: var(--text); text-decoration: none; }
+  .pl-list .pl-row:first-child { border-top: 0; }
+  .pl-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .pl-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-weight: 600; font-size: 14.5px; overflow-wrap: anywhere; }
+  .pl-tag { color: var(--faint); font-size: 12px; font-weight: 500; }
+  .pl-next { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+  .pl-date { display: flex; flex-direction: column; gap: 1px; min-width: 0; font-size: 13px; }
+  .pl-what { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pl-when { color: var(--muted); font-size: 12.5px; }
+  .pl-when.soon { color: var(--text); font-weight: 600; }
+  .pl-date.none { color: var(--faint); }
+  .pl-who { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; min-width: 0; }
+  .pl-who .sig { font-size: 13px; }
+  .pl-ago { color: var(--faint); font-size: 12.5px; }
+  .pl-go { color: var(--faint); } .pl-go svg { width: 16px; height: 16px; }
+  .pl-row:hover .pl-name { text-decoration: underline; text-decoration-color: var(--line-3); text-underline-offset: 3px; }
+  .pl-row:hover .pl-go { color: var(--text); }
+  @media (max-width: 760px) {
+    .pl-row { grid-template-columns: minmax(0, 1fr) auto; }
+    .pl-date { grid-column: 1; grid-row: 2; flex-direction: row; gap: 8px; }
+    .pl-who { grid-column: 2; grid-row: 1 / span 2; }
+    .pl-go { display: none; }
+  }
   .ais-hero { margin-bottom: 20px; }
   .ais-hero .mind-pic { max-height: 260px; }
   .ais-manage { margin: 18px 0 40px; color: var(--muted); font-size: 14px; }
@@ -1790,43 +1823,9 @@
           tip(d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }) + " · " + plural(n, "change", "changes")));
       }));
   }
-  function spotlight(w, label) {
-    const b = projectBits(w), steps = w.steps || [], ch = projectChanges(w);
-    const n = b.next ? daysUntil(b.next.day) : null;
-    return el("a", { class: "spot", href: "#project/" + w.id },
-      el("div", { class: "spot-main" },
-        el("p", { class: "spot-eyebrow" }, label),
-        el("h2", { class: "spot-name" }, w.name),
-        steps.length ? el("ol", { class: "spot-steps" }, steps.map((s, i) => el("li", { class: i === 0 ? "first" : "" },
-          el("span", { class: "spot-n" }, String(i + 1)), el("span", {}, s))))
-          : el("p", { class: "spot-none" }, "Nothing up next yet"),
-        el("p", { class: "spot-foot" }, aiDots(b.ais.filter((x) => x !== "You")),
-          [b.notes.length ? plural(b.notes.length, "memory", "memories") : null, ch.length ? "last change " + ago(ch[0].at) + " by" : null].filter(Boolean).join(" · "),
-          ch.length ? [" ", sig(ch[0].by)] : null)),
-      el("div", { class: "spot-side" },
-        b.next ? el("div", { class: "spot-count" + (n <= 7 ? " soon" : "") },
-          el("span", { class: "cd-num" }, n === 0 ? "Today" : String(n)),
-          el("span", { class: "cd-unit" }, n === 0 ? b.next.what : (n === 1 ? "day to " : "days to ") + b.next.what))
-          : el("p", { class: "spot-nodate" }, "No date set"),
-        el("div", { class: "spot-pulse" }, el("p", { class: "label" }, "Last two weeks"), pulse(projectDaily(w)))));
-  }
-  function pulseRow(w, quiet) {
-    const b = projectBits(w), idle = idleDays(w);
-    const why = w.status === "Parked" ? "Parked" : "Active";
-    return el("a", { class: "prow" + (quiet ? " quiet" : ""), href: "#project/" + w.id },
-      el("span", { class: "prow-main" },
-        el("span", { class: "prow-name" }, w.name),
-        el("span", { class: "prow-next" }, quiet ? why + (idle >= 7 ? " · no change in " + plural(idle, "day", "days") : "") : (w.next_step || "Nothing up next"))),
-      pulse(projectDaily(w)),
-      b.next ? el("span", { class: "prow-date" }, el("span", { class: "prow-what" }, b.next.what),
-        el("span", { class: "when" + (daysUntil(b.next.day) <= 7 ? " soon" : "") }, whenLabel(b.next.day))) : el("span", { class: "prow-date label" }, "No date"),
-      aiDots(b.ais.filter((x) => x !== "You")));
-  }
-  function pulseGroup(id, title, list, quiet) {
-    return el("section", { class: "pgroup", "aria-labelledby": id },
-      el("div", { class: "prow-head" }, el("h2", { id }, title), el("span", { class: "label" }, "Last two weeks"), el("span", { class: "label" }, "Next date"), el("span")),
-      list.map((w) => pulseRow(w, quiet)));
-  }
+
+
+
 
   // ---------- a project's page: where it's heading, what your AIs know, what happened ----------
   function currentProject() { return state && state.work.find((w) => w.id === projectId); }
@@ -2030,25 +2029,42 @@
       el("div", { class: "ov-row ov-eq" }, inMotion(), activity(7))];
   }
 
+  // ---------- Projects: a calm list, grouped by status; Table for editing ----------
+  let doneOpen = false;
+  function projectRow(w) {
+    const b = projectBits(w), idle = idleDays(w), quiet = w.status === "Active" && (idle || 0) >= 14;
+    const ch = projectChanges(w)[0];
+    return el("a", { class: "pl-row", href: "#project/" + w.id },
+      el("span", { class: "pl-main" },
+        el("span", { class: "pl-name" }, w.name, quiet ? el("span", { class: "pl-tag" }, "Quiet " + idle + " days") : null),
+        el("span", { class: "pl-next" }, w.status === "Done" ? "Done" : w.next_step ? "Up next: " + w.next_step : "Nothing up next")),
+      b.next ? el("span", { class: "pl-date" }, el("span", { class: "pl-what" }, b.next.what), el("span", { class: "pl-when" + (daysUntil(b.next.day) <= 7 ? " soon" : "") }, whenLabel(b.next.day)))
+        : el("span", { class: "pl-date none" }, "No date"),
+      el("span", { class: "pl-who" }, ch ? [sig(ch.by), el("span", { class: "pl-ago" }, ago(ch.at))] : el("span", { class: "pl-ago" }, ago(lastAt(w)))),
+      el("span", { class: "pl-go", "aria-hidden": "true" }, icon("right")));
+  }
+  function projectGroup(status, list, opts) {
+    const folded = !!(opts && opts.fold && !opts.open);
+    const head = el("div", { class: "pl-head" + (folded ? " folded" : "") }, el("span", { class: "pl-dot " + status }), el("h2", { id: "pl-" + status }, status),
+      el("span", { class: "meta" }, String(list.length)),
+      opts && opts.fold ? el("button", { class: "linkish pl-fold", type: "button", "aria-expanded": String(!!opts.open), onclick: opts.fold }, opts.open ? "Hide" : "Show") : null);
+    return el("section", { class: "panel pl-group", "aria-labelledby": "pl-" + status }, head,
+      !opts || !opts.fold || opts.open ? el("div", { class: "pl-list" }, list.map(projectRow)) : null);
+  }
   function renderWork() {
-    const mode = layouts.work === "table" ? "table" : "spotlight";
-    const bar = el("div", { class: "page-bar" }, toggle("work", [["spotlight", "Spotlight"], ["table", "Table"]], mode));
+    const mode = layouts.work === "table" ? "table" : "list";
+    const bar = el("div", { class: "page-bar" }, toggle("work", [["list", "List"], ["table", "Table"]], mode));
     if (mode === "table") return [bar, renderWorkTable()];
     const gone = recentlyDeleted((g) => g.table === "work", "gone-work");
     if (!state.work.length) return [bar, empty("No projects yet", "Tell any AI what you’re working on, or add a project with New."), gone];
     const newest = (a, b) => (lastAt(b) > lastAt(a) ? 1 : -1);
-    const open = state.work.filter((w) => w.status !== "Done");
-    const stale = (w) => w.status === "Active" && idleDays(w) >= 14;   // the Brain's rule: 14 days without a change may be stale
-    const spots = open.filter((w) => w.status === "Active" && !stale(w)).sort(newest).slice(0, 1), label = "Most recent";   // the project worked on last
-    const rest = open.filter((w) => !spots.includes(w));
-    const moving = rest.filter((w) => w.status === "Active" && !stale(w)).sort(newest);
-    const quiet = rest.filter((w) => w.status === "Parked" || stale(w)).sort(newest);
-    const done = state.work.filter((w) => w.status === "Done");
+    const active = state.work.filter((w) => w.status === "Active").sort(newest);
+    const parked = state.work.filter((w) => w.status === "Parked").sort(newest);
+    const done = state.work.filter((w) => w.status === "Done").sort(newest);
     return [bar,
-      spots.map((w) => spotlight(w, label)),
-      moving.length ? pulseGroup("moving-title", spots.length ? "Also moving" : "Moving", moving, false) : null,
-      quiet.length ? pulseGroup("quiet-title", "Quiet", quiet, true) : null,
-      done.length ? el("p", { class: "done-line" }, el("span", { class: "label" }, "Done "), done.map((w, i) => [i ? ", " : "", el("a", { href: "#project/" + w.id }, w.name)])) : null,
+      active.length ? projectGroup("Active", active) : null,
+      parked.length ? projectGroup("Parked", parked) : null,
+      done.length ? projectGroup("Done", done, { open: doneOpen, fold: () => { doneOpen = !doneOpen; render(); } }) : null,
       gone];
   }
 
