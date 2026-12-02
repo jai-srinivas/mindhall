@@ -382,6 +382,22 @@
   .ov-row.ov-eq { align-items: stretch; }
   /* Projects: one card per status; each project one row that opens its page. */
   .pl-group + .pl-group, .pl-group + .all-clear, .all-clear + .pl-group { margin-top: 20px; }
+  /* About you: one card of memories */
+  .mem-card .pl-head { margin-bottom: 0; }
+  .mem-search-wrap { margin-left: auto; }
+  .mem-search { width: 220px; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--input); color: var(--text); font: inherit; font-size: 13.5px; }
+  .mem-search:focus { outline: 2px solid var(--ring); outline-offset: 1px; border-color: var(--accent); }
+  .mem-add { display: grid; grid-template-columns: 18px minmax(0, 1fr); align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .mem-add svg { width: 16px; height: 16px; color: var(--faint); }
+  .mem-add .cell { color: var(--text); }
+  .mem-row { display: grid; grid-template-columns: minmax(0, 1fr) 150px 36px; align-items: center; gap: 4px 16px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .mem-list .mem-row:first-child { border-top: 0; }
+  .mem-row[hidden], .mem-none[hidden] { display: none; }   /* the search hides rows; display: grid would win otherwise */
+  .mem-row .cell { font-size: 14.5px; }
+  .mem-row .icon-btn { opacity: 0; } .mem-row:hover .icon-btn, .mem-row .icon-btn:focus-visible { opacity: 1; }
+  @media (hover: none) { .mem-row .icon-btn { opacity: 1; } }
+  .mem-none, .mem-empty { padding: 14px 0 4px; color: var(--muted); font-size: 13.5px; }
+  @media (max-width: 760px) { .mem-row { grid-template-columns: minmax(0, 1fr) 36px; } .mem-row .pl-who { display: none; } .mem-search { width: 150px; } }
   /* Dates: an agenda, one card per week */
   .ag-item { display: grid; grid-template-columns: 52px minmax(0, 1fr) 150px 36px; align-items: center; gap: 4px 16px; padding: 11px 0; border-top: 1px solid var(--line); }
   .ag-list .ag-item:first-child { border-top: 0; }
@@ -2113,22 +2129,41 @@
     return [bar, renderAgenda(), gone];
   }
 
+  // ---------- About you: one calm list of memories, free-form; search once there are many ----------
+  const ABOUT_SEARCH_FROM = 10;
+  let aboutQuery = "";
+  const aboutSearch = el("input", { class: "mem-search", type: "search", placeholder: "Search memories", "aria-label": "Search memories" });
+  aboutSearch.addEventListener("input", () => { aboutQuery = aboutSearch.value; filterMemories(); });
+  function filterMemories() {   // filters in place, so typing never loses its place to a redraw
+    const q = aboutQuery.trim().toLowerCase();
+    let shown = 0;
+    for (const row of document.querySelectorAll(".mem-row[data-text]")) {
+      const hit = !q || row.dataset.text.includes(q);
+      row.hidden = !hit; if (hit) shown++;
+    }
+    const none = document.getElementById("mem-none");
+    if (none) none.hidden = shown > 0 || !q;
+  }
   function renderAbout() {
-    const last = [...state.about].filter((n) => n.changed_at).sort((a, b) => (a.changed_at < b.changed_at ? 1 : -1))[0];
-    const writers = [...new Set(state.about.map((n) => n.by).filter(Boolean))];
-    const summary = el("div", { class: "about-sum" },
-      el("p", { class: "about-big" }, state.about.length ? plural(state.about.length, "thing every AI knows about you", "things every AI knows about you") : "Nothing yet"),
-      el("p", { class: "about-meta" }, writers.length ? ["Written by ", writers.map((n, i) => [i ? ", " : "", sig(n)])] : "Tell any AI how you like to work, or add it here.",
-        last ? " · last changed " + ago(last.changed_at) : ""));
-    const cards = state.about.map((n) => el("div", { class: "mcard", "data-key": "note-" + n.id },
+    const many = state.about.length > ABOUT_SEARCH_FROM;
+    if (!many && aboutQuery) { aboutQuery = ""; aboutSearch.value = ""; }
+    const rows = state.about.map((n) => el("div", { class: "mem-row", "data-key": "note-" + n.id, "data-text": String(n.note || "").toLowerCase() },
       cell(n.note, (v) => save("PATCH", "note/" + n.id, { note: v }, "Saved."), { label: "Memory", required: true, multiline: true }),
-      el("div", { class: "mc-foot" }, n.by ? sig(n.by) : el("span", {}), el("span", { class: "mc-when" }, n.changed_at ? ago(n.changed_at) : ""),
-        delBtn("Delete memory", n.note, () => save("DELETE", "note/" + n.id, null, "Memory removed.")))));
-    const adder = el("div", { class: "mcard add" },
+      el("span", { class: "pl-who" }, n.by ? sig(n.by) : null, n.changed_at ? el("span", { class: "pl-ago" }, ago(n.changed_at)) : null),
+      el("div", { class: "row-acts" }, delBtn("Delete memory", n.note, () => save("DELETE", "note/" + n.id, null, "Memory removed.")))));
+    const adder = el("div", { class: "mem-add" }, icon("plus"),
       cell("", (v) => save("POST", "note", { note: v }, "Memory added."), { label: "New memory", multiline: true,
         placeholder: "Add something every AI should know: how you work, what you prefer, a rule." }));
-    return [summary, el("div", { class: "mcards" }, cards, adder), recentlyDeleted((g) => g.table === "about", "gone-about")];
+    const card = el("section", { class: "panel mem-card", "aria-label": "What every AI knows about you" },
+      el("div", { class: "pl-head" }, el("h2", {}, "Memories"), el("span", { class: "meta" }, String(state.about.length)),
+        many ? el("span", { class: "mem-search-wrap" }, aboutSearch) : null),
+      adder,
+      rows.length ? el("div", { class: "mem-list" }, rows, el("p", { class: "mem-none", id: "mem-none", hidden: true }, "No memory matches that search."))
+        : el("p", { class: "mem-empty" }, "Nothing yet. Tell any AI how you like to work, or add it above."));
+    setTimeout(filterMemories, 0);
+    return [card, recentlyDeleted((g) => g.table === "about", "gone-about")];
   }
+
 
   function renderActivity() { return [activity(14), el("div", { class: "act-log" }, renderActivityLog())]; }   // the trust page: who changed what, old → new, Undo on every change
 
