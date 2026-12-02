@@ -209,8 +209,8 @@ def test_the_logo_is_drawn_in_the_page_itself():
 def test_there_is_no_brand_colour():
     # No brand colour (Jai, 21 Nov 2026): buttons, active icons, switches and focus rings use the text
     # colour, and "You" writes in it too. Lavender was dropped because Mem0 uses almost the same colour.
-    assert PAGE.count("--accent: #e3e2e0;") == 2 and PAGE.count("--accent: #15161f;") == 1
-    assert PAGE.count("--you: #e3e2e0;") == 2 and PAGE.count("--you: #15161f;") == 1
+    assert PAGE.count("--accent: #e4e4e6;") == 2 and PAGE.count("--accent: #15161f;") == 1
+    assert PAGE.count("--you: #e4e4e6;") == 2 and PAGE.count("--you: #15161f;") == 1
     low = PAGE.lower()
     for lavender in ("b9a6f4", "6d55d6", "8b73e6", "185, 166, 244", "109, 85, 214"):
         assert lavender not in low, lavender
@@ -227,9 +227,9 @@ def test_names_are_plain_text_with_a_small_ink_dot():
 def test_the_logo_is_black_and_white():
     # No brand colour (Jai, 21 Nov 2026): the mark is the text colour in both themes, and the tab icon is
     # a white M on a black tile. Lavender was dropped because Mem0 uses almost the same colour.
-    assert PAGE.count("--logo: #e3e2e0;") == 2 and PAGE.count("--logo: #15161f;") == 1
-    # dark mode is neutral grey like Notion's (Jai, 2 Dec 2026): the text, accent and logo are one colour
-    assert PAGE.count("--text: #e3e2e0;") == 2 and PAGE.count("--bg: #191919;") == 2
+    assert PAGE.count("--logo: #e4e4e6;") == 2 and PAGE.count("--logo: #15161f;") == 1
+    # dark mode is Linear's deep neutral black (Jai, 2 Dec 2026): the text, accent and logo are one colour
+    assert PAGE.count("--text: #e4e4e6;") == 2 and PAGE.count("--bg: #0f0f10;") == 2
     icon = re.search(r'<link rel="icon" href="([^"]+)">', PAGE).group(1)
     assert "%230A0A0C" in icon and "%23F6F4EF" in icon
     assert "b9a6f4" not in icon.lower() and "B9A6F4" not in icon
