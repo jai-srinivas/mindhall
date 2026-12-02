@@ -26,7 +26,7 @@
     --you: #15161f;
     --ink-1: #00727c; --ink-2: #8a5800; --ink-3: #2a64c4; --ink-4: #b03a72; --ink-o: #56627a;
     --mark-1: #009aa6; --mark-2: #a86b00; --mark-3: #2a78d6; --mark-4: #c84d86; --mark-o: #9a9aab; --mark-you: #4a4b5e;
-    --st-active: #1f7a4f; --st-parked: #9a5b06; --soon: #c2410c;
+    --st-active: #1f7a4f; --st-parked: #9a5b06; --soon: var(--text);   /* soon stands out by weight, not orange (Jai, 2 Dec 2026) */
     --danger: #d13a42; --danger-ink: #ffffff; --danger-soft: #fdecee; --danger-soft-ink: #7a1d24;
     --danger-line-bg: var(--panel); --danger-line-ink: var(--danger); --danger-line-border: var(--line-2);
     --scrim: rgba(21, 22, 31, .32);
@@ -45,7 +45,7 @@
     --you: #e4e4e6;
     --ink-1: #6cc4c0; --ink-2: #d9a85a; --ink-3: #7fa8e8; --ink-4: #d98aae; --ink-o: #a8b3c9;
     --mark-1: #4fa9a6; --mark-2: #c4974a; --mark-3: #6c95d6; --mark-4: #c77898; --mark-o: #55555b; --mark-you: #c6c6cb;
-    --st-active: #5fd09a; --st-parked: #e6b84a; --soon: #f29a55;
+    --st-active: #5fd09a; --st-parked: #e6b84a; --soon: var(--text);
     --danger-soft: #2e1618; --danger-soft-ink: #f4a29b; --danger-line-bg: #2e1618; --danger-line-ink: #f17c74; --danger-line-border: transparent;
     --scrim: rgba(0, 0, 0, .6);
     --logo: #e4e4e6; --glow: #8ec5ff;
@@ -60,7 +60,7 @@
     --you: #e4e4e6;
     --ink-1: #6cc4c0; --ink-2: #d9a85a; --ink-3: #7fa8e8; --ink-4: #d98aae; --ink-o: #a8b3c9;
     --mark-1: #4fa9a6; --mark-2: #c4974a; --mark-3: #6c95d6; --mark-4: #c77898; --mark-o: #55555b; --mark-you: #c6c6cb;
-    --st-active: #5fd09a; --st-parked: #e6b84a; --soon: #f29a55;
+    --st-active: #5fd09a; --st-parked: #e6b84a; --soon: var(--text);
     --danger-soft: #2e1618; --danger-soft-ink: #f4a29b; --danger-line-bg: #2e1618; --danger-line-ink: #f17c74; --danger-line-border: transparent;
     --scrim: rgba(0, 0, 0, .6);
     --logo: #e4e4e6; --glow: #8ec5ff;
@@ -377,6 +377,19 @@
   .ov-row.ov-eq { align-items: stretch; }
   /* Projects: one card per status; each project one row that opens its page. */
   .pl-group + .pl-group { margin-top: 20px; }
+  /* A project's page: memories first, then steps and dates side by side. */
+  .pj-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: -14px 0 22px; color: var(--muted); font-size: 14px; }
+  .pj-next { display: inline-flex; align-items: center; gap: 6px; }
+  .pj-next svg { width: 15px; height: 15px; color: var(--faint); }
+  .pj-next.soon { color: var(--text); font-weight: 600; }
+  .pj-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+  .pj-head h2 { margin: 0; font: 600 15.5px/1.3 var(--display); letter-spacing: -.01em; }
+  .pj-head .meta { color: var(--faint); font-size: 13px; }
+  .pj-hint { margin-left: auto; color: var(--faint); font-size: 12.5px; }
+  .pj-sec .mcards { margin: 0; }
+  .pj-sec + .pj-sec { margin-top: 20px; }
+  .nf-more summary { color: var(--muted); font-size: 13.5px; cursor: pointer; }
+  .nf-more[open] summary { margin-bottom: 12px; }
   .pl-head { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
   .pl-head h2 { margin: 0; font: 600 15.5px/1.3 var(--display); letter-spacing: -.01em; }
   .pl-head .meta { color: var(--faint); font-size: 13px; }
@@ -1846,20 +1859,11 @@
       steps.length < MAX_STEPS ? el("li", { class: "path-step add" }, el("span", { class: "path-node ghost", "aria-hidden": "true" }, icon("plus")),
         el("div", { class: "path-body" }, cell("", (v) => (v ? setSteps([...steps, v], "Step added.") : true),
           { label: "New step for " + w.name, placeholder: steps.length ? "Add a step" : "What’s up next?" }))) : null);
-    const n = b.next ? daysUntil(b.next.day) : null;
-    const count = b.next
-      ? el("div", { class: "story-count" + (n <= 7 ? " soon" : "") }, el("span", { class: "cd-num" }, n === 0 ? "Today" : String(n)),
-          el("span", { class: "cd-text" }, el("span", { class: "cd-unit" }, n === 0 ? "" : n === 1 ? "day to go" : "days to go"),
-            el("span", { class: "cd-what" }, b.next.what), el("span", { class: "cd-day" }, niceDay(b.next.day))))
-      : el("div", { class: "story-count none" }, el("span", { class: "cd-what" }, "No date yet"),
-          el("span", { class: "cd-day" }, "A launch, deadline or call gives this project a countdown."),
-          el("button", { class: "btn", type: "button", onclick: () => openNew("date") }, icon("plus"), "Add a date"));
-    const hero = el("section", { class: "story-hero", "aria-label": "Where " + w.name + " stands" },
-      el("div", { class: "story-main" },
-        el("div", { class: "story-meta" }, statusPill(w.status, (v) => save("PATCH", "work/" + w.id, { status: v }, "Status set to " + v + "."), "Status"),
-          b.ais.length ? el("span", { class: "story-ais" }, "Worked on by ", b.ais.map((x, i) => [i ? ", " : "", sig(x)])) : null),
-        path),
-      count);
+    // A light page (Jai, 2 Dec 2026): what your AIs know about it comes first; steps and dates are there when you want them.
+    const meta = el("div", { class: "pj-meta" },
+      statusPill(w.status, (v) => save("PATCH", "work/" + w.id, { status: v }, "Status set to " + v + "."), "Status"),
+      b.ais.length ? el("span", { class: "story-ais" }, "Worked on by ", b.ais.map((x, i) => [i ? ", " : "", sig(x)])) : null,
+      b.next ? el("span", { class: "pj-next" + (daysUntil(b.next.day) <= 7 ? " soon" : "") }, icon("calendar"), b.next.what + " · " + whenLabel(b.next.day)) : null);
 
     const cards = b.notes.map((m) => el("div", { class: "mcard", "data-key": "pnote-" + m.id },
       cell(m.note, (v) => save("PATCH", "project-note/" + m.id, { note: v }, "Saved."), { label: "Memory", required: true, multiline: true }),
@@ -1867,9 +1871,13 @@
         delBtn("Delete memory", m.note, () => save("DELETE", "project-note/" + m.id, null, "Memory removed.")))));
     const adder = el("div", { class: "mcard add" }, cell("", (v) => (v ? save("POST", "project-note", { work: w.name, note: v }, "Memory added.") : true),
       { label: "New memory for " + w.name, multiline: true, placeholder: "A decision, link or constraint every AI should know about " + w.name + "." }));
-    const knows = el("section", { class: "story-col", "aria-labelledby": "knows-title" },
-      el("div", { class: "col-head" }, el("h2", { id: "knows-title" }, "What your AIs know"), el("span", { class: "meta" }, b.notes.length ? String(b.notes.length) : "")),
-      el("div", { class: "mcards one" }, cards, adder));
+    const knows = el("section", { class: "panel pj-sec", "aria-labelledby": "knows-title" },
+      el("div", { class: "pj-head" }, el("h2", { id: "knows-title" }, "Memories"), el("span", { class: "meta" }, b.notes.length ? String(b.notes.length) : ""),
+        el("span", { class: "pj-hint" }, "What every AI knows about " + w.name)),
+      el("div", { class: "mcards" }, cards, adder));
+    const stepsSec = el("section", { class: "panel pj-sec", "aria-labelledby": "steps-title" },
+      el("div", { class: "pj-head" }, el("h2", { id: "steps-title" }, "Next steps"), el("span", { class: "pj-hint" }, steps.length ? "Up to " + MAX_STEPS : "Optional")),
+      path);
 
     const history = page && page.work && page.work.id === w.id ? page.history : null;
     const maps = history ? undoMap(history) : null;
@@ -1887,15 +1895,15 @@
       ...b.dates.filter((d) => daysUntil(d.day) < 0).map((d) => ({ t: d.day + "T23:59:00", node: dateNode(d) }))]
       .sort((x, y) => (x.t < y.t ? 1 : -1)).map((x) => x.node);
     const first = history ? history.filter((c) => (c.room === "Projects" || c.room === "Work") && /^Added /.test(c.summary || "")).pop() : null;
-    const timeline = el("section", { class: "story-col", "aria-labelledby": "tl-title" },
-      el("div", { class: "col-head" }, el("h2", { id: "tl-title" }, "Timeline")),
+    const timeline = el("section", { class: "panel pj-sec", "aria-labelledby": "tl-title" },
+      el("div", { class: "pj-head" }, el("h2", { id: "tl-title" }, "Dates and history")),
       el("div", { class: "tl" },
         b.upcoming.slice().reverse().map(dateNode),
         el("button", { class: "tl-add", type: "button", onclick: () => openNew("date") }, icon("plus"), "Add a date"),
         el("div", { class: "tl-today" }, "Today"),
         past === null ? skeleton() : past.length ? past : el("p", { class: "tl-empty" }, "Nothing has happened yet. Every change to this project shows up here, signed."),
         first ? el("div", { class: "tl-start" }, "Started " + niceDay(first.at.slice(0, 10))) : null));
-    return [hero, el("div", { class: "story-body" }, knows, timeline),
+    return [meta, knows, stepsSec, timeline,   // one column, like a page: memories, then steps, then dates and history
       recentlyDeleted((g) => g.table === "project_notes" && same(g.item && g.item.work, w.name), "gone-pnotes")];
   }
 
@@ -2037,9 +2045,9 @@
     return el("a", { class: "pl-row", href: "#project/" + w.id },
       el("span", { class: "pl-main" },
         el("span", { class: "pl-name" }, w.name, quiet ? el("span", { class: "pl-tag" }, "Quiet " + idle + " days") : null),
-        el("span", { class: "pl-next" }, w.status === "Done" ? "Done" : w.next_step ? "Up next: " + w.next_step : "Nothing up next")),
+        w.status !== "Done" && w.next_step ? el("span", { class: "pl-next" }, "Up next: " + w.next_step) : null),
       b.next ? el("span", { class: "pl-date" }, el("span", { class: "pl-what" }, b.next.what), el("span", { class: "pl-when" + (daysUntil(b.next.day) <= 7 ? " soon" : "") }, whenLabel(b.next.day)))
-        : el("span", { class: "pl-date none" }, "No date"),
+        : el("span", { class: "pl-date none" }),
       el("span", { class: "pl-who" }, ch ? [sig(ch.by), el("span", { class: "pl-ago" }, ago(ch.at))] : el("span", { class: "pl-ago" }, ago(lastAt(w)))),
       el("span", { class: "pl-go", "aria-hidden": "true" }, icon("right")));
   }
@@ -3291,8 +3299,9 @@
     document.getElementById("new-title").textContent = nw.project ? "Add to " + nw.project : "Add to your mind";
     const f = document.getElementById("new-fields");
     if (nw.kind === "work") f.replaceChildren(field("Name", el("input", { id: "nf-name", required: true, maxlength: "500", placeholder: "Mindhall" })),
-      el("div", { class: "row2" }, field("Status", el("select", { id: "nf-status" }, STATUSES.map((s) => el("option", { value: s }, s)))),
-        field("Up next", el("input", { id: "nf-step", maxlength: "500", placeholder: "Record the demo" }))));
+      el("details", { class: "nf-more" }, el("summary", {}, "Status and up next (optional)"),
+        el("div", { class: "row2" }, field("Status", el("select", { id: "nf-status" }, STATUSES.map((s) => el("option", { value: s }, s)))),
+          field("Up next", el("input", { id: "nf-step", maxlength: "500", placeholder: "Record the demo" })))));
     if (nw.kind === "date") f.replaceChildren(el("div", { class: "row2" }, field("Date", el("input", { id: "nf-day", type: "date", required: true })),
       field("Event", el("input", { id: "nf-what", required: true, maxlength: "500", placeholder: "Launch" }))));
     if (nw.kind === "note") f.replaceChildren(field(nw.project ? "Memory about " + nw.project : "Memory",
