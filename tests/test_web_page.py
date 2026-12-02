@@ -490,3 +490,13 @@ const states = { A: "ok", B: "behind", C: "never", D: "ok", E: "behind", F: "off
 const aiState = (n) => ({ state: states[n] });
 """ + block + "console.log(JSON.stringify(aiOrder(['A', 'B', 'C', 'D', 'E', 'F'])));"
     assert _run_node(script) == ["B", "E", "C", "A", "D", "F"]   # behind, then never read, then the rest in order
+
+
+def test_no_two_functions_share_a_name():
+    # 2 Dec 2026: the Overview's new comingUp() silently replaced the Dates page's own comingUp(), so Dates
+    # showed the Overview card. In one script, a later function of the same name wins without a warning.
+    script = PAGE.split("<script>\n(() => {", 1)[1]
+    names = re.findall(r"^  (?:async )?function (\w+)\(", script, re.M)
+    assert len(names) > 50
+    dups = sorted({n for n in names if names.count(n) > 1})
+    assert dups == [], dups
