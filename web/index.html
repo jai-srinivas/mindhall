@@ -2689,7 +2689,7 @@
       sv("path", { class: "ob-pulse-glow", d, pathLength: 100, filter: "url(#ob-blur)" }),
       sv("path", { class: "ob-pulse", d, pathLength: 100, filter: "url(#ob-soft)" }))));
     ob.layer = sv("g", {});
-    const mark = document.querySelector(".side .brand .mark").cloneNode(true);   // the logo, drawn once in the page
+    const mark = document.querySelector("#avatar-btn .mark").cloneNode(true);   // the logo, drawn once in the page (top-right button)
     for (const [k, v] of [["x", 194], ["y", 74], ["width", 32], ["height", 32]]) mark.setAttribute(k, v);
     ob.mind = sv("g", { class: "ob-mind" },
       sv("circle", { class: "ob-halo-c", cx: 210, cy: 90, r: 92, fill: "url(#ob-halo)" }),
@@ -2917,7 +2917,7 @@
     ob.body = el("div", { class: "ob-body" });
     ob.live = el("p", { class: "ob-sr", "aria-live": "polite" });
     ob.root = el("div", { class: "ob", role: "dialog", "aria-modal": "true", "aria-labelledby": "ob-title" },
-      el("div", { class: "ob-top" }, document.querySelector(".side .brand").cloneNode(true),
+      el("div", { class: "ob-top" }, el("div", { class: "brand" }, document.querySelector("#avatar-btn .mark").cloneNode(true), "Mindhall"),   // the logo lives in the top-right button now
         el("div", { class: "ob-nav" }, ob.backBtn, el("div", { class: "ob-dots", role: "img" }, ob.dots), el("span", { class: "ob-back off", "aria-hidden": "true" })),
         ob.skip),
       el("div", { class: "ob-main" }, el("div", { class: "ob-col" }, buildPicture(), ob.body, ob.live)));
@@ -2954,7 +2954,7 @@
       const r = e.getBoundingClientRect();
       return r.width > 0 && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight && (!e.checkVisibility || e.checkVisibility({ visibilityProperty: true }));
     };
-    const hub = ob.root.querySelector(".ob-hub"), home = [...document.querySelectorAll(".app .brand .mark")].find(seen);
+    const hub = ob.root.querySelector(".ob-hub"), home = [...document.querySelectorAll("#avatar-btn .mark")].find(seen);
     if (!hub || !home) return false;
     const a = hub.getBoundingClientRect(), b = home.getBoundingClientRect(), s = b.width / 32;
     const flyer = el("div", { class: "ob-flyer", "aria-hidden": "true" }, home.cloneNode(true));

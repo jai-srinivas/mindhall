@@ -460,3 +460,18 @@ def test_menus_close_and_sign_out_is_hosted_only():
     assert "if (popEl && !popEl.contains(e.target) && !popEl.anchor.contains(e.target)) closePop(false);" in PAGE
     assert 'if (hosted) items.push(null, { label: "Sign out", icon: "logout", act: signOut });' in PAGE
     assert 'document.querySelector(".scrim.open, .pop") !== null' in PAGE   # no redraw while a menu is open
+
+
+def test_every_element_the_script_copies_or_looks_up_by_id_exists_in_the_page():
+    # 2 Dec 2026: removing the top-left logo broke the setup guide, which copied it (".side .brand"), so
+    # "Connect your first AI" did nothing. Every fixed element the script needs must be in the page.
+    script = PAGE.split("<script>\n(() => {", 1)[1]
+    for sel in re.findall(r'document\.querySelector\("([^"]+)"\)\.cloneNode', script):
+        if sel.startswith("#"):
+            ident = sel[1:].split(" ")[0]
+            assert f'id="{ident}"' in PAGE, sel
+        else:
+            raise AssertionError("copy only elements found by id: " + sel)
+    for ident in set(re.findall(r'document\.getElementById\("([^"]+)"\)', script)):
+        assert f'id="{ident}"' in PAGE or f'id: "{ident}"' in script, ident
+    assert '<svg class="mark"' in PAGE.split('id="avatar-btn"', 1)[1].split("</button>", 1)[0]   # what the guide copies
