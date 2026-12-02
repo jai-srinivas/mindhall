@@ -718,6 +718,7 @@
     background: transparent; color: var(--muted); cursor: pointer; }
   .avatar-btn:hover, .avatar-btn[aria-expanded="true"] { background: var(--hover); color: var(--text); }
   .avatar-btn > svg { width: 16px; height: 16px; }
+  .avatar-btn > svg.mark { width: 22px; height: 22px; margin-left: 6px; }
   .more-btn { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
   .more-btn:hover, .more-btn[aria-expanded="true"] { background: var(--hover); color: var(--text); }
   .more-btn svg { width: 20px; height: 20px; }
@@ -965,7 +966,7 @@
   <div class="topbar">
     <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open navigation" aria-controls="side" aria-expanded="false"></button>
     <div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path class="line" d="M12 49L20 15L32 37L44 15L52 49"/><circle cx="12" cy="49" r="5.75"/><circle cx="20" cy="15" r="5.75"/><circle cx="44" cy="15" r="5.75"/><circle cx="52" cy="49" r="5.75"/><circle cx="32" cy="37" r="7.25"/></svg>Mindhall</div>
-    <span class="pop-wrap"><button class="avatar-btn" id="avatar-btn" type="button" aria-label="Your account, settings and sign out" aria-haspopup="menu" aria-expanded="false"><span class="avatar" id="avatar"></span></button></span>
+    <span class="pop-wrap"><button class="avatar-btn" id="avatar-btn" type="button" aria-label="Mindhall menu: settings, appearance and sign out" aria-haspopup="menu" aria-expanded="false"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path class="line" d="M12 49L20 15L32 37L44 15L52 49"/><circle cx="12" cy="49" r="5.75"/><circle cx="20" cy="15" r="5.75"/><circle cx="44" cy="15" r="5.75"/><circle cx="52" cy="49" r="5.75"/><circle cx="32" cy="37" r="7.25"/></svg></button></span>
   </div>
   <main>
     <header class="top">
@@ -2309,10 +2310,6 @@
     if (popEl && !popEl.contains(e.target) && !popEl.anchor.contains(e.target)) closePop(false);
   }, true);
 
-  function renderAvatar() {
-    const a = document.getElementById("avatar"), who = initials();
-    a.replaceChildren(who ? who : icon("user"));
-  }
   function openProfile(btn) {
     const hosted = !!account, p = planOf();
     const planWord = p ? (p.subscribed || (p.name === "pro" && !p.trial) ? "Pro plan" : p.trial ? "Pro trial" : "Free plan") : null;
@@ -2331,9 +2328,7 @@
     const help = hosted && account.support_email ? { label: "Help & feedback", icon: "help", href: "mailto:" + account.support_email }
       : { label: "Help & feedback", icon: "help", href: "https://github.com/jai-srinivas/mindhall/issues", ext: true };
     const items = [{ node: head }, null];
-    if (hosted) items.push({ label: "My account", icon: "user", href: "#settings/account" });
-    items.push({ label: "Settings", icon: "gear", href: "#settings/preferences" });
-    if (hosted && account.plan) items.push({ label: "Billing & usage", icon: "card", href: "#settings/billing" });
+    items.push({ label: "Settings", icon: "gear", href: "#settings" });
     items.push({ node: lookBtn }, { node: look }, null, help);
     if (hosted) items.push(null, { label: "Sign out", icon: "logout", act: signOut });
     popMenu(btn, items, "wide");
@@ -2454,7 +2449,6 @@
     const inSettings = view === "settings";
     document.querySelector(".app").classList.toggle("set-mode", inSettings);
     if (inSettings) renderSetNav();
-    renderAvatar();
     const navView = view === "project" ? "work" : view;
     document.getElementById("nav").replaceChildren(...VIEWS.map((v) => el("a", { href: "#" + v.id, "aria-current": navView === v.id ? "page" : null,
       onclick: () => setRail(false) }, icon(v.icon), v.label)));

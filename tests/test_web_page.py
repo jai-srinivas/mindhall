@@ -195,12 +195,12 @@ console.log(JSON.stringify({ fromServer, fallback: dailyRows().sort((a, b) => (a
 
 
 def test_the_logo_is_drawn_in_the_page_itself():
-    # The mark (five dots joined by one line) appears in the browser-tab icon, the rail and the phone bar,
-    # always drawn inline so nothing is fetched for it.
-    assert PAGE.count("M12 49L20 15L32 37L44 15L52 49") == 3
+    # The mark (five dots joined by one line) appears in the browser-tab icon, the rail, the phone bar and the
+    # top-right menu button, always drawn inline so nothing is fetched for it.
+    assert PAGE.count("M12 49L20 15L32 37L44 15L52 49") == 4
     icon = re.search(r'<link rel="icon" href="([^"]+)">', PAGE).group(1)
     assert icon.startswith("data:image/svg+xml,")
-    assert PAGE.count('<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path class="line"') == 2
+    assert PAGE.count('<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path class="line"') == 3
     for old in ('class="orbit"', "--mark-ring", "--mark-orbit", "--mark-core"):
         assert old not in PAGE, old
 
