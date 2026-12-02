@@ -317,6 +317,34 @@ console.log(JSON.stringify([
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs Node.js to run the page's script")
+def test_setup_is_remembered_per_account_not_per_browser():
+    # Found 2 Dec 2026: a second account in the same browser never got the guide, because "done" was one per browser.
+    script = _setup_logic() + r"""
+const a = { email: "jai@example.com", member_since: "2026-11-15T10:00:00+00:00" };
+const b = { email: "jai+test@example.com", member_since: "2026-12-02T05:30:00+00:00" };
+const ka = setupKeyFor("/", a), kb = setupKeyFor("/", b);
+console.log(JSON.stringify({
+  ka, differ: ka !== kb, same: ka === setupKeyFor("/", Object.assign({}, a)),
+  noEmail: setupKeyFor("/", { member_since: b.member_since }) !== setupKeyFor("/", { member_since: a.member_since }),
+  hidesEmail: !ka.includes("jai") && !ka.includes("example"),
+  mine: setupFrom('{"done":true}', '{"skipped":true}'),     // this account's own memory wins
+  legacy: setupFrom(null, '{"skipped":true}'),              // the old per-browser memory, adopted once
+  none: setupFrom(null, null), broken: setupFrom("{oops", null), list: setupFrom("[1]", null),
+}));
+"""
+    out = _run_node(script)
+    assert out["ka"].startswith("mindhall:setup:/:") and len(out["ka"]) == len("mindhall:setup:/:") + 8
+    assert out["differ"] and out["same"] and out["noEmail"] and out["hidesEmail"]
+    assert out["mine"] == {"done": True} and out["legacy"] == {"skipped": True}
+    assert out["none"] == {} and out["broken"] == {} and out["list"] == {}
+
+
+def test_the_guide_memory_is_read_only_once_the_account_is_known():
+    assert "loadSetup(account);" in PAGE and PAGE.index("if (account) loadSetup(account);") < PAGE.index("if (shouldAutoSetup(account, setupMem))")
+    assert "localStorage.removeItem(SETUP_KEY_OLD)" in PAGE                # the old per-browser key is moved, not kept
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs Node.js to run the page's script")
 def test_setup_sees_an_ai_save_and_another_ai_read_it():
     script = _setup_logic() + r"""
 const ch = (id, by, at, room) => ({ id, by, at, room: room || "About you", summary: "Added note: x" });

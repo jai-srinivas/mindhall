@@ -2265,6 +2265,21 @@
   function setupConnected(before, apps) {   // the app that connected since a screen opened
     return apps.find((a) => !(before || []).includes(a.client_id)) || null;
   }
+  // The guide is remembered per account, so a second account in the same browser still gets it once. The key
+  // holds a short fingerprint of the account (FNV-1a), never the email itself.
+  function setupKeyFor(base, acct) {
+    const who = String((acct && acct.email) || "") + "|" + String((acct && acct.member_since) || "");
+    let h = 0x811c9dc5;
+    for (let i = 0; i < who.length; i++) { h ^= who.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return "mindhall:setup:" + base + ":" + h.toString(16).padStart(8, "0");
+  }
+  function setupFrom(mine, legacy) {      // what this account's guide remembers; before 0.6.1 it was one per browser
+    for (const raw of [mine, legacy]) {
+      if (raw === null || raw === undefined) continue;
+      try { const v = JSON.parse(raw); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (e) { return {}; }
+    }
+    return {};
+  }
   // ---------- end of setup logic ----------
 
   // ---------- first-run setup (hosted) ----------
@@ -2273,7 +2288,7 @@
   // and ask another. It follows what really happens: a connection, a save, a read. The picture of the mind is
   // the only place with colour. It opens by itself once, on a hosted account with no AI connected yet; Settings
   // opens it any time. Hosted only: it needs the address the hosted server sends (account.mcp_url).
-  const SETUP_KEY = "mindhall:setup:" + base;
+  const SETUP_KEY_OLD = "mindhall:setup:" + base;   // before 0.6.1: one guide memory per browser
   const SETUP_DOTS = ["welcome", "pick", "connect", "done"];
   // "Show me how" is the same steps as getmindhall.com/integrations, shortened. Change both together.
   const SETUP_APPS = [
@@ -2306,9 +2321,15 @@
         "Sign in to Mindhall and select **Allow**."] },
   ];
   const SETUP_IDS = SETUP_APPS.map((a) => a.id);
-  let setupMem = {};
-  try { const v = JSON.parse(localStorage.getItem(SETUP_KEY) || "{}"); if (v && typeof v === "object") setupMem = v; } catch (e) { setupMem = {}; }
-  const keepSetup = () => { try { localStorage.setItem(SETUP_KEY, JSON.stringify(setupMem)); } catch (e) {} };
+  let setupKey = null, setupMem = {};
+  const keepSetup = () => { if (setupKey) try { localStorage.setItem(setupKey, JSON.stringify(setupMem)); } catch (e) {} };
+  function loadSetup(acct) {   // once the account is known. The old per-browser memory goes to the first account seen.
+    setupKey = setupKeyFor(base, acct);
+    let mine = null, legacy = null;
+    try { mine = localStorage.getItem(setupKey); legacy = localStorage.getItem(SETUP_KEY_OLD); } catch (e) {}
+    setupMem = setupFrom(mine, legacy);
+    if (mine === null && legacy !== null) { keepSetup(); try { localStorage.removeItem(SETUP_KEY_OLD); } catch (e) {} }
+  }
   const ob = { root: null };
   const rich = (s) => String(s).split("**").map((part, i) => (i % 2 ? el("strong", {}, part) : part));
   const appOf = (id) => SETUP_APPS.find((a) => a.id === id) || null;
@@ -2727,6 +2748,7 @@
   setView(location.hash.slice(1));
   refresh(true);
   loadAccount().then(() => {
+    if (account) loadSetup(account);
     if (shouldAutoSetup(account, setupMem)) openSetup(true);
     else if (account && state && !isEditing() && !overlayOpen()) render();
   });
