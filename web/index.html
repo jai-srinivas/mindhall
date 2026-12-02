@@ -644,16 +644,15 @@
   .sel svg { position: absolute; right: 10px; top: 50%; width: 15px; height: 15px; margin-top: -7.5px; color: var(--muted); pointer-events: none; }
 
   /* Account */
-  .profile { display: flex; align-items: center; gap: 14px; padding: 16px 0 4px; }
+  .profile { display: flex; align-items: center; gap: 14px; padding: 14px 0 16px; }
   .avatar { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--press); border: 1px solid var(--line);
     color: var(--text); font: 600 13.5px/1 var(--display); letter-spacing: .02em; }
   .avatar svg { width: 17px; height: 17px; color: var(--muted); }
   .avatar.big { width: 56px; height: 56px; font-size: 20px; }
-  .field-ro { padding: 12px 0 16px; }
-  .field-label { margin: 0 0 6px; font-weight: 550; font-size: 13.5px; }
-  .field-box { max-width: 440px; min-height: 36px; display: flex; align-items: center; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line-2);
-    background: var(--rail); color: var(--text); font-size: 13.5px; overflow-wrap: anywhere; user-select: all; }
-  .field-ro .srow-sub { margin-top: 8px; }
+  .profile-text { min-width: 0; }
+  .profile-email { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-weight: 600; font-size: 15px; overflow-wrap: anywhere; }
+  .tag.ok { display: inline-flex; align-items: center; gap: 3px; color: var(--st-active); }
+  .tag.ok svg { width: 13px; height: 13px; }
 
   /* Connections */
   .crow { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 6px 14px; padding: 13px 0; border-top: 1px solid var(--line); }
@@ -2004,7 +2003,7 @@
   // Every control here does something real. Pages this server can't offer don't show: self-hosted Mindhall has no
   // Account, Security or Billing (the hosted server sends `account`, and `plan` with it).
   const SET_PAGES = [
-    { id: "account", group: "Settings", label: "Account", icon: "user", hosted: true, sub: "Your sign-in and how you get into Mindhall." },
+    { id: "account", group: "Settings", label: "Account", icon: "user", hosted: true, sub: "Your profile, sign-in methods and access." },
     { id: "preferences", group: "Settings", label: "Preferences", icon: "sliders", sub: "How Mindhall looks and works for you." },
     { id: "memory", group: "Product", label: "Memory", icon: "brain", sub: "How your memories are saved, changed and brought back." },
     { id: "connections", group: "Product", label: "Connections", icon: "layers", sub: "The AI apps that can use your mind." },
@@ -2059,21 +2058,28 @@
     return selectBox(select);
   }
 
+  const longDay = (iso) => {   // "15 November 2026": a join date reads better with its year and without a weekday
+    const d = new Date(String(iso).slice(0, 10) + "T12:00:00");
+    return isNaN(d) ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  };
   function accountPage() {
     const methods = account.sign_ins || [];
+    const joined = account.member_since ? longDay(account.member_since) : "";
     return [
-      sset("Profile", "Your identity across Mindhall.", [
+      sset("Profile", null, [
         el("div", { class: "profile" }, el("span", { class: "avatar big", "aria-hidden": "true" }, initials() || icon("user")),
-          el("div", {}, el("p", { class: "srow-title" }, account.email || "Your account"),
-            account.member_since ? el("p", { class: "srow-sub" }, "Member since " + niceDay(account.member_since.slice(0, 10))) : null)),
-        el("div", { class: "field-ro" }, el("p", { class: "field-label" }, "Email address"),
-          el("p", { class: "field-box" }, account.email || "Your sign-in didn’t share an email"),
-          el("p", { class: "srow-sub" }, "It comes from how you sign in. Reminders and receipts go here."))]),
-      sset("Sign-in methods", null, methods.length
-        ? methods.map((m) => srow(m, m === "Email and password" ? "Your email and a Mindhall password." : "Connected sign-in provider.",
-            m === "Email and password" ? passwordBtn("Change password") : null))
-        : srow("No sign-in methods", "Sign out and sign in again to see how you sign in.")),
-      sset("Account access", null, srow("Sign out", "Signs you out of Mindhall on every device, including this one.",
+          el("div", { class: "profile-text" },
+            el("p", { class: "profile-email" }, account.email || "No email from your sign-in",
+              account.email ? el("span", { class: "tag ok" }, icon("check"), "Verified") : null),
+            joined ? el("p", { class: "srow-sub" }, "Member since " + joined) : null)),
+        srow("Email", ["We send sign-in links, reminders and receipts to this address. It comes from how you sign in, so it can’t be changed here. ",
+          "Signing in with a different email creates a separate account."])]),
+      sset("Sign-in methods", "The ways you can sign in to this account.", methods.length
+        ? methods.map((m) => m === "Email and password"
+            ? srow("Email and password", "Sign in with " + (account.email || "your email") + " and a password.", passwordBtn("Change password"))
+            : srow(m, "Sign in with your " + m + " account."))
+        : srow("No sign-in methods yet", "Sign out and sign in again to see them here.")),
+      sset("Account access", null, srow("Sign out", "Sign out of Mindhall on every device, including this one.",
         el("button", { class: "btn", type: "button", onclick: signOut }, "Sign out"))),
     ];
   }
