@@ -378,6 +378,8 @@
   /* Projects: one card per status; each project one row that opens its page. */
   .pl-group + .pl-group { margin-top: 20px; }
   /* A project's page: memories first, then steps and dates side by side. */
+  .back-link { display: inline-flex; align-items: center; gap: 4px; text-decoration: none !important; }
+  .back-link svg { width: 15px; height: 15px; }
   .pj-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: -14px 0 22px; color: var(--muted); font-size: 14px; }
   .pj-next { display: inline-flex; align-items: center; gap: 6px; }
   .pj-next svg { width: 15px; height: 15px; color: var(--faint); }
@@ -397,18 +399,18 @@
   .pl-fold { margin-left: auto; font-size: 13px; color: var(--muted); }
   .pl-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line-3); }
   .pl-dot.Active { background: var(--st-active); } .pl-dot.Parked { background: var(--st-parked); }
-  .pl-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 220px) 150px 18px; align-items: center; gap: 4px 20px; padding: 13px 0;
+  .pl-row { display: grid; grid-template-columns: minmax(0, 1fr) 150px 18px; align-items: center; gap: 4px 20px; padding: 13px 0;
     border-top: 1px solid var(--line); color: var(--text); text-decoration: none; }
   .pl-list .pl-row:first-child { border-top: 0; }
   .pl-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .pl-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-weight: 600; font-size: 14.5px; overflow-wrap: anywhere; }
   .pl-tag { color: var(--faint); font-size: 12px; font-weight: 500; }
   .pl-next { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
-  .pl-date { display: flex; flex-direction: column; gap: 1px; min-width: 0; font-size: 13px; }
-  .pl-what { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pl-when { color: var(--muted); font-size: 12.5px; }
-  .pl-when.soon { color: var(--text); font-weight: 600; }
-  .pl-date.none { color: var(--faint); }
+  .pl-next { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+  .pl-sep { color: var(--faint); }
+  .pl-date { display: inline-flex; align-items: center; gap: 5px; }
+  .pl-date svg { width: 14px; height: 14px; color: var(--faint); }
+  .pl-date.soon { color: var(--text); font-weight: 600; }
   .pl-who { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; min-width: 0; }
   .pl-who .sig { font-size: 13px; }
   .pl-ago { color: var(--faint); font-size: 12.5px; }
@@ -417,8 +419,6 @@
   .pl-row:hover .pl-go { color: var(--text); }
   @media (max-width: 760px) {
     .pl-row { grid-template-columns: minmax(0, 1fr) auto; }
-    .pl-date { grid-column: 1; grid-row: 2; flex-direction: row; gap: 8px; }
-    .pl-who { grid-column: 2; grid-row: 1 / span 2; }
     .pl-go { display: none; }
   }
   .ais-hero { margin-bottom: 20px; }
@@ -2045,9 +2045,10 @@
     return el("a", { class: "pl-row", href: "#project/" + w.id },
       el("span", { class: "pl-main" },
         el("span", { class: "pl-name" }, w.name, quiet ? el("span", { class: "pl-tag" }, "Quiet " + idle + " days") : null),
-        w.status !== "Done" && w.next_step ? el("span", { class: "pl-next" }, "Up next: " + w.next_step) : null),
-      b.next ? el("span", { class: "pl-date" }, el("span", { class: "pl-what" }, b.next.what), el("span", { class: "pl-when" + (daysUntil(b.next.day) <= 7 ? " soon" : "") }, whenLabel(b.next.day)))
-        : el("span", { class: "pl-date none" }),
+        (w.status !== "Done" && w.next_step) || b.next ? el("span", { class: "pl-next" },
+          w.status !== "Done" && w.next_step ? "Up next: " + w.next_step : null,
+          w.status !== "Done" && w.next_step && b.next ? el("span", { class: "pl-sep" }, "·") : null,
+          b.next ? el("span", { class: "pl-date" + (daysUntil(b.next.day) <= 7 ? " soon" : "") }, icon("calendar"), b.next.what + ", " + whenLabel(b.next.day).replace(/^T/, "t")) : null) : null),
       el("span", { class: "pl-who" }, ch ? [sig(ch.by), el("span", { class: "pl-ago" }, ago(ch.at))] : el("span", { class: "pl-ago" }, ago(lastAt(w)))),
       el("span", { class: "pl-go", "aria-hidden": "true" }, icon("right")));
   }
@@ -2330,7 +2331,7 @@
     { id: "privacy", group: "Management", label: "Privacy & Data", icon: "lock", sub: "Your memories belong to you. See how your data is used." },
     { id: "billing", group: "Management", label: "Billing & Usage", icon: "card", plan: true, sub: "Your plan, what it includes, and your payments." },
   ];
-  let setPage = null, backTo = "overview";   // the Settings page shown, and where "Back" goes
+  let setPage = null, backTo = "overview", projectBack = "work";   // the Settings page shown, and where "Back" goes
   const setPages = () => SET_PAGES.filter((p) => (!p.hosted || account) && (!p.plan || (account && account.plan)));
   function currentSetPage() {   // null while we don't know yet whether this server is hosted
     if (account === undefined) return null;
@@ -2798,8 +2799,8 @@
     } else {
       title.textContent = label;
     }
-    if (view === "project") {   // the way back
-      subtitle.replaceChildren(el("a", { href: "#work" }, "All projects"));
+    if (view === "project") {   // the way back: to the page you came from (Projects, Overview, Activity…)
+      subtitle.replaceChildren(el("a", { class: "back-link", href: "#" + projectBack }, icon("back"), "Back"));
     } else {
       subtitle.textContent = view === "overview" ? today() + " · What your AIs know right now" : setPg ? setPg.sub : SUBTITLES[view];
     }
@@ -2844,6 +2845,7 @@
     else if (st) { view = "settings"; setPage = st[1] || null; projectId = null; }
     else { view = VIEWS.some((v) => v.id === hash) || hash === "ais" ? hash : "overview"; projectId = null; }
     if (view !== "settings") backTo = view === "overview" ? "overview" : hash;   // where Settings' "Back" returns to
+    if (view !== "project" && view !== "settings") projectBack = view === "overview" ? "overview" : hash;   // where a project's "Back" returns to
     adding = null; render(); loadExtras();
     window.scrollTo(0, 0);
   }
