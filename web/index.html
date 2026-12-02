@@ -2069,16 +2069,8 @@
     return [summary, el("div", { class: "mcards" }, cards, adder), recentlyDeleted((g) => g.table === "about", "gone-about")];
   }
 
-  function renderActivity() {   // the trust page: who changed what, old → new, and Undo on every change
-    const week = state.changes.filter((c) => Date.now() - Date.parse(c.at) < 7 * 86400000 && c.room !== "AI apps");
-    const ais = new Set(week.map((c) => c.by).filter((b) => !NOT_AN_AI.has(b))), you = week.some((c) => c.by === "You");
-    const undone = week.filter((c) => (c.summary || "").startsWith("Undid: ")).length;
-    const by = [ais.size ? plural(ais.size, "AI", "AIs") : null, you ? "you" : null].filter(Boolean).join(" and ");
-    return [el("p", { class: "ov-status" }, el("span", {}, el("span", { class: week.length ? "ov-dot" : "ov-dot idle" }),
-        week.length ? plural(week.length, "change", "changes") + " this week" + (by ? " by " + by : "") + (undone ? " · " + undone + " undone" : "")
-          : "No changes this week")),
-      activity(14), el("div", { class: "act-log" }, renderActivityLog())];
-  }
+  function renderActivity() { return [activity(14), el("div", { class: "act-log" }, renderActivityLog())]; }   // the trust page: who changed what, old → new, Undo on every change
+
 
   function renderAIs() {
     const rows = aiOrder(aiNames()).map((n) => {   // the ones that need attention first, as on the Overview
