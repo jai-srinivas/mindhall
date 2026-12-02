@@ -500,3 +500,11 @@ def test_no_two_functions_share_a_name():
     assert len(names) > 50
     dups = sorted({n for n in names if names.count(n) > 1})
     assert dups == [], dups
+
+
+def test_about_you_is_one_list_with_search_once_there_are_many():
+    # Jai, 2 Dec 2026 ("A made lighter"): free-form memories, signed; search appears after 10 and filters in
+    # place (a redraw would lose what you typed); a hidden row must really hide despite display: grid.
+    assert "const ABOUT_SEARCH_FROM = 10;" in PAGE and "const many = state.about.length > ABOUT_SEARCH_FROM;" in PAGE
+    assert 'aboutSearch.addEventListener("input", () => { aboutQuery = aboutSearch.value; filterMemories(); });' in PAGE
+    assert ".mem-row[hidden], .mem-none[hidden] { display: none; }" in PAGE
