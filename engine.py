@@ -121,6 +121,26 @@ SETUP_PROMPT = (
 )
 
 
+# What an edit changed, for the dashboard's Activity ("Up next: A → B"). Only edits (both a before and an
+# after) and only the fields people see; added and removed items are already said by the summary.
+DIFF_FIELDS = (("name", "Name"), ("status", "Status"), ("next_step", "Up next"), ("later_steps", "Later steps"),
+               ("note", "Memory"), ("what", "Event"), ("day", "Date"), ("work", "Project"))
+
+
+def _diff(before, after) -> list:
+    try:
+        old, new = json.loads(before or "null"), json.loads(after or "null")
+    except (TypeError, ValueError):
+        return []
+    if not isinstance(old, dict) or not isinstance(new, dict):
+        return []
+    out = []
+    for key, label in DIFF_FIELDS:
+        if key in old and key in new and (old[key] or "") != (new[key] or ""):
+            out.append([label, str(old[key] or "")[:300], str(new[key] or "")[:300]])
+    return out
+
+
 class MindhallError(ValueError):
     """A request the mind refuses. The message is safe to show to an AI."""
 
@@ -1035,7 +1055,7 @@ class Mind:
                     item["by"], item["changed_at"] = last.get((table, item["id"]), (None, None))
             renames = self._renames(c)
             log = [{"id": r["id"], "at": r["at"], "by": r["by"], "room": r["room"], "summary": r["summary"],
-                    "undoable": self._undoable(r), "work": self._work_of(r, renames)}
+                    "undoable": self._undoable(r), "work": self._work_of(r, renames), "diff": _diff(r["before"], r["after"])}
                    for r in c.execute("SELECT * FROM changes ORDER BY id DESC LIMIT ?", (changes,))]
             readers = self._readers(c)
             deleted = self._removed(c, DELETED_DAYS)

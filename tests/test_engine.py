@@ -301,3 +301,12 @@ def test_the_engine_version_matches_plugin_yaml():
     import re
     manifest = (Path(__file__).resolve().parents[1] / "plugin.yaml").read_text(encoding="utf-8")
     assert re.search(r'^version:\s*"?([^"\n]+)"?', manifest, re.M).group(1) == engine.VERSION
+
+
+def test_each_edit_says_what_it_changed(mind):
+    # The dashboard's Activity shows old → new (2 Dec 2026). Added and removed items say it in the summary.
+    mind.set_work("Launch", "Claude", status="Active", next_step="Record the video")
+    mind.set_work("Launch", "ChatGPT", next_step="Publish the video", status="Parked")
+    log = mind.everything()["changes"]
+    assert log[0]["diff"] == [["Status", "Active", "Parked"], ["Up next", "Record the video", "Publish the video"]]
+    assert log[1]["diff"] == []                                   # the add: nothing to compare
