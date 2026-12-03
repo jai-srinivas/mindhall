@@ -29,7 +29,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.png">
-    <img src="docs/images/dashboard-light.png" alt="The Mindhall dashboard: the latest changes, each signed by the AI that made it, which AIs have read the newest change, the next two weeks of dates, and this week's activity by AI">
+    <img src="docs/images/dashboard-light.png" alt="The Mindhall dashboard: what needs your attention, the dates coming up, the latest changes signed by the AI that made each one, which AIs have read the newest change, projects in motion, and this week's activity by AI">
   </picture>
 </p>
 
