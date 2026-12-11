@@ -287,6 +287,7 @@ The tests cover the engine, settings, the plugin and the dashboard, and need no 
 - Questions and ideas: [GitHub Discussions](https://github.com/jai-srinivas/mindhall/discussions)
 - Chat: [Discord](https://discord.gg/WU78SjbYCC)
 - News: [@getmindhall on X](https://x.com/getmindhall)
+- Email: [hello@getmindhall.com](mailto:hello@getmindhall.com)
 - Found a security problem? Please report it privately with "Report a vulnerability" on the Security tab, not in public.
 
 If Mindhall is useful to you, a star helps other people find it.
