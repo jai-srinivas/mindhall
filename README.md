@@ -49,7 +49,7 @@ Latest changes
 ### Hosted: nothing to install
 
 1. Sign up at [app.getmindhall.com](https://app.getmindhall.com) with email or Google. It's free for two AIs, and every new account starts with 14 days of Pro, no card needed.
-2. In each AI app, add Mindhall as a custom connector with this address:
+2. In ChatGPT, install Mindhall from the [plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6b0592ee05bc81919a9f021c525becf6). In each other AI app, add Mindhall as a custom connector with this address:
    ```
    https://mcp.getmindhall.com/mcp
    ```
@@ -68,7 +68,7 @@ These guides are for the hosted version. For your own server, see [Self-hosting]
 
 | App | How it connects | Guide |
 | --- | --- | --- |
-| ChatGPT | Custom MCP plugin on chatgpt.com, with sign-in | [Connect ChatGPT](https://getmindhall.com/integrations/chatgpt/) |
+| ChatGPT | [In ChatGPT's plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6b0592ee05bc81919a9f021c525becf6): install, then sign in | [Connect ChatGPT](https://getmindhall.com/integrations/chatgpt/) |
 | Claude | Custom connector on the web or desktop, then on your phone too | [Connect Claude](https://getmindhall.com/integrations/claude/) |
 | Claude Code | One command, then sign in with `/mcp` | [Connect Claude Code](https://getmindhall.com/integrations/claude-code/) |
 | Cursor | One entry in `mcp.json` | [Docs: Cursor](https://getmindhall.com/docs/#cursor) |
