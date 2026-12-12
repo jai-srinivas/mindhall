@@ -2985,6 +2985,13 @@
   // "Show me how" is the same steps as getmindhall.com/integrations, shortened. Change both together.
   const SETUP_APPS = [
     { id: "chatgpt", name: "ChatGPT", open: "https://chatgpt.com/plugins", line: "Paste this address in ChatGPT, then sign in.",
+      // Mindhall is in ChatGPT's plugin directory: one click to install. The address stays one link away.
+      listing: "https://chatgpt.com/plugins/plugin_asdk_app_6b0592ee05bc81919a9f021c525becf6",
+      listingLine: "Mindhall is in ChatGPT’s plugin directory. Install it, then sign in.",
+      listingSteps: [
+        "Select **Add to ChatGPT**. Mindhall’s page opens in ChatGPT.",
+        "Select **Install plugin**.",
+        "Sign in to Mindhall and select **Allow**."],
       guide: "https://getmindhall.com/integrations/chatgpt/", steps: [
         "Open **chatgpt.com/plugins**, select **+**, then **Add custom MCP server**.",
         "Name it **Mindhall** and paste the address as the server URL.",
@@ -3187,22 +3194,41 @@
         const next = order.slice(m.at + 1).find((id) => !appConnected(id));
         return [title(m.got + " is connected"), line(next ? "Next: " + appOf(next).name + "." : "That’s all of them.")];
       }
+      const howTo = (steps) => {   // the steps fold out under the buttons
+        const how = el("div", { class: "ob-how" }, el("div", {},
+          el("ol", {}, steps.map((st) => el("li", {}, el("span", {}, rich(st))))),
+          el("p", {}, el("a", { href: app.guide, target: "_blank", rel: "noreferrer noopener" }, "The full guide"))));
+        const toggle = link("Show me how", () => {
+          const open = how.classList.toggle("open");
+          toggle.textContent = open ? "Hide the steps" : "Show me how";
+        });
+        return [how, toggle];
+      };
+      const wait = () => waiting("Waiting for " + (app.id === "other" ? "your app" : app.name) + " to connect…");
+      const useAddress = m.manual === app.id;
+      // listed in the app's directory: install from there; pasting the address is the fallback
+      if (app.listing && !useAddress) {
+        const [how, toggle] = howTo(app.listingSteps);
+        return [title("Add Mindhall to " + app.name), line(app.listingLine),
+          el("div", { class: "ob-act" },
+            el("a", { class: "btn primary ob-cta", href: app.listing, target: "_blank", rel: "noreferrer noopener" }, "Add to " + app.name, icon("ext")),
+            wait(),
+            el("div", { class: "ob-links" }, toggle, link("Use the address instead", () => { setupMem.manual = app.id; keepSetup(); drawSetup(); }),
+              link("Skip this app", nextApp))),
+          how];
+      }
       const text = app.command ? "claude mcp add --transport http --scope user mindhall " + account.mcp_url : account.mcp_url;
       const copy = copyIcon(text, app.command ? "Copy the command" : "Copy the address");
-      const how = el("div", { class: "ob-how" }, el("div", {},
-        el("ol", {}, app.steps.map((st) => el("li", {}, el("span", {}, rich(st))))),
-        el("p", {}, el("a", { href: app.guide, target: "_blank", rel: "noreferrer noopener" }, "The full guide"))));
-      const toggle = link("Show me how", () => {
-        const open = how.classList.toggle("open");
-        toggle.textContent = open ? "Hide the steps" : "Show me how";
-      });
+      const [how, toggle] = howTo(app.steps);
       const main = app.open
         ? el("a", { class: "btn primary ob-cta", href: app.open, target: "_blank", rel: "noreferrer noopener", onclick: () => copyText(text, copy) }, "Open " + app.name, icon("ext"))
         : cta(app.command ? "Copy the command" : "Copy the address", (e) => { copyText(text, copy); e.currentTarget.textContent = "Copied"; });
       return [title("Connect " + app.name), line(app.line),
         el("div", { class: "ob-field" }, el("code", {}, text), copy),
-        el("div", { class: "ob-act" }, main, waiting("Waiting for " + (app.id === "other" ? "your app" : app.name) + " to connect…"),
-          el("div", { class: "ob-links" }, toggle, link("Skip this app", nextApp))),
+        el("div", { class: "ob-act" }, main, wait(),
+          el("div", { class: "ob-links" }, toggle,
+            app.listing ? link("Add from the directory instead", () => { setupMem.manual = null; keepSetup(); drawSetup(); }) : null,
+            link("Skip this app", nextApp))),
         how];
     }
     // done
@@ -3262,7 +3288,7 @@
     // while you're in another app, the picture and the next step wait for you to come back
     if (document.hidden) return;
     drawPicture(apps);
-    const key = JSON.stringify([m.step, m.at, m.got, m.step === "done" ? apps.length : 0,
+    const key = JSON.stringify([m.step, m.at, m.got, m.manual || null, m.step === "done" ? apps.length : 0,
       m.step === "pick" ? apps.map((c) => c.name) : 0]);   // the list shows an app as connected the moment it is
     if (key !== ob.key) {
       const stepChanged = m.step !== ob.step, how = !ob.key ? "" : stepChanged ? (ob.dir || "next") : "fade";
@@ -3282,7 +3308,7 @@
   function openSetup(auto) {
     if (ob.root || !account || !account.mcp_url) return;
     closeConfirm(); closeNew(); setRail(false);
-    Object.assign(setupMem, { step: auto ? "welcome" : "pick", picked: [], at: -1, got: null });
+    Object.assign(setupMem, { step: auto ? "welcome" : "pick", picked: [], at: -1, got: null, manual: null });
     keepSetup();
     Object.assign(ob, { back: document.activeElement, nodes: new Map(), onKeys: new Set(), used: new Set(), lit: false,
       opened: false, key: "", step: "", dir: "", auto: null, autoKey: "", swap: null });

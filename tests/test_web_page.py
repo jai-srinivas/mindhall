@@ -399,6 +399,22 @@ def test_setup_is_hosted_only_and_reachable_from_settings():
     assert "@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }" in PAGE
 
 
+def test_setup_adds_chatgpt_from_its_directory_with_the_address_as_fallback():
+    # Mindhall is listed in ChatGPT's plugin directory: the first button opens its page there
+    listing = "https://chatgpt.com/plugins/plugin_asdk_app_6b0592ee05bc81919a9f021c525becf6"
+    assert f'listing: "{listing}",' in PAGE
+    assert 'href: app.listing, target: "_blank", rel: "noreferrer noopener" }, "Add to " + app.name' in PAGE
+    assert '"Select **Install plugin**.",' in PAGE
+    # pasting the address is one click away, and back again; the choice is remembered for that app only
+    assert 'link("Use the address instead", () => { setupMem.manual = app.id;' in PAGE
+    assert 'link("Add from the directory instead", () => { setupMem.manual = null;' in PAGE
+    assert "const useAddress = m.manual === app.id;" in PAGE
+    assert "m.manual || null" in PAGE                                        # switching redraws the step
+    assert "got: null, manual: null });" in PAGE                             # a new guide starts at the directory
+    # both ways still watch for the connection
+    assert PAGE.count("wait(),") == 2
+
+
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs Node.js to run the page's script")
 def test_setup_connects_the_apps_you_picked_in_order_and_spots_each_new_one():
     script = _setup_logic() + r"""
