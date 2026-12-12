@@ -271,11 +271,12 @@ HERMES_HOME=~/.hermes/profiles/<name> hermes plugins update mindhall
 ## Develop
 
 ```bash
-pip install pytest
-pytest
+uvx --with 'mcp>=2,<3' pytest -q
 ```
 
-The tests cover the engine, settings, the plugin and the dashboard, and need no Hermes install. They also check that memories stay compatible with older copies of the engine (`tests/legacy`). The MCP server's tests run when the MCP SDK is installed and are skipped otherwise.
+The tests cover the engine, settings, the plugin, the MCP server and the dashboard, and need no Hermes install. They also check that memories stay compatible with older copies of the engine (`tests/legacy`). Without the MCP SDK, the MCP server's tests are skipped.
+
+CI also runs the suite in three time zones and on Python 3.9. [AGENTS.md](AGENTS.md) has the exact commands and the rules for working on this repo.
 
 ## Coming next
 
