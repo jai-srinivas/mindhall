@@ -48,7 +48,7 @@ Latest changes
 
 ### Hosted: nothing to install
 
-1. Sign up at [app.getmindhall.com](https://app.getmindhall.com) with email or Google. It's free for two AIs, and every new account starts with 14 days of Pro, no card needed.
+1. Sign up at [app.getmindhall.com](https://app.getmindhall.com) with email or Google. It's free for two AIs, and every new account starts with 7 days of Pro, no card needed.
 2. In ChatGPT, install Mindhall from the [plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6b0592ee05bc81919a9f021c525becf6). In each other AI app, add Mindhall as a custom connector with this address:
    ```
    https://mcp.getmindhall.com/mcp
