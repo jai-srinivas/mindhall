@@ -472,6 +472,15 @@ def test_settings_only_offers_what_mindhall_really_does():
     assert 'srow("Save new memories"' in PAGE and "(on) => setPaused(!on)" in PAGE                         # = Pause saving
 
 
+def test_settings_says_everything_usage_analytics_covers():
+    # The privacy policy and this text describe the same records: tool calls, when an app was last
+    # in touch, and account events. The switch next to it turns all of them off.
+    row = PAGE[PAGE.index('srow("Usage analytics", "Which'):PAGE.index('"Share usage data"')]
+    for part in ("tools your AIs call", "last contacted Mindhall", "signing up", "trial", "changing plan",
+                 "Never what’s in your mind"):
+        assert part in row, part
+
+
 def test_menus_close_and_sign_out_is_hosted_only():
     assert 'if (e.key === "Escape" && popEl) { e.preventDefault(); closePop(true); return; }' in PAGE
     assert "if (popEl && !popEl.contains(e.target) && !popEl.anchor.contains(e.target)) closePop(false);" in PAGE
