@@ -2554,7 +2554,7 @@
     return [
       sset("Data preferences", null, [
         hosted
-          ? srow("Usage analytics", "Which tools your AIs call, from which apps, and whether the calls work. Never what’s in your mind. It helps us fix what breaks.",
+          ? srow("Usage analytics", "Which tools your AIs call and whether the calls work, when each app last contacted Mindhall, and account events such as signing up, a trial starting or ending, and changing plan. Never what’s in your mind. It helps us fix what breaks.",
               switchBtn(!!account.usage_data, "Share usage data", async (on) => {
                 try { await api("POST", "usage-data", { on }); toast(on ? "Usage data is shared." : "Usage data is off."); } catch (e) { toast(e.message, null, true); }
                 accountAsked = false; loadAccount();
