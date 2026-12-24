@@ -1,4 +1,4 @@
-"""Mindhall MCP server: connects Claude, ChatGPT, Cursor and other AI apps
+"""Mindhall MCP server: connects Claude, ChatGPT, Grok Build and other AI apps
 to the same mind your Hermes agents use.
 
 It reuses engine.py and the same database file, so a date Hermes saves is
@@ -57,10 +57,14 @@ APP_NAMES = (
     ("claude", "Claude"),
     ("chatgpt", "ChatGPT"),
     ("openai", "ChatGPT"),
-    ("cursor", "Cursor"),
+    ("grok-build", "Grok Build"),
+    ("grok build", "Grok Build"),
+    ("cursor", "Grok Build"),    # Cursor became Grok Build, which still reports itself as "Cursor"
     ("codex", "Codex"),
     ("gemini", "Gemini"),
 )
+# The name we used before an app was renamed. An app switched off under it stays off.
+EARLIER_NAMES = {"Grok Build": "Cursor"}
 
 mind = engine.Mind()
 # WARNING keeps the per-request access log off: every request path contains the
@@ -96,7 +100,10 @@ def _do(call):
 
 def _guard(ctx) -> None:
     """The first thing every AI tool does, reads included: stop if the person switched this app off."""
-    _do(lambda: mind.ensure_on(app_name(ctx)))
+    name = app_name(ctx)
+    _do(lambda: mind.ensure_on(name))
+    if name in EARLIER_NAMES:
+        _do(lambda: mind.ensure_on(EARLIER_NAMES[name]))
 
 
 def _save(call):
