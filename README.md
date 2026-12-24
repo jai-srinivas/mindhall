@@ -9,7 +9,7 @@
 
 <p align="center">
   <strong>Tell one AI. They all know.</strong><br>
-  One memory that ChatGPT, Claude, Claude Code, Cursor, Codex, Grok and Hermes Agent all read and write.<br>
+  One memory that ChatGPT, Claude, Claude Code, Grok Build, Codex, Grok and Hermes Agent all read and write.<br>
   An open-source MCP memory server where every change is signed by the AI that made it, and you can undo any of them.
 </p>
 
@@ -71,7 +71,7 @@ These guides are for the hosted version. For your own server, see [Self-hosting]
 | ChatGPT | [In ChatGPT's plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6b0592ee05bc81919a9f021c525becf6): install, then sign in | [Connect ChatGPT](https://getmindhall.com/integrations/chatgpt/) |
 | Claude | Custom connector on the web or desktop, then on your phone too | [Connect Claude](https://getmindhall.com/integrations/claude/) |
 | Claude Code | One command, then sign in with `/mcp` | [Connect Claude Code](https://getmindhall.com/integrations/claude-code/) |
-| Cursor | One entry in `mcp.json` | [Docs: Cursor](https://getmindhall.com/docs/#cursor) |
+| Grok Build (formerly Cursor) | One entry in `mcp.json` | [Docs: Grok Build](https://getmindhall.com/docs/#cursor) |
 | Codex | One command, then `codex mcp login` | [Docs: Codex](https://getmindhall.com/docs/#codex) |
 | Grok | Custom connector at grok.com/connectors | [Connect Grok](https://getmindhall.com/integrations/grok/) |
 | Hermes Agent | The Mindhall plugin | [Install the Hermes plugin](#install-the-hermes-plugin) |
@@ -85,7 +85,7 @@ claude mcp add --transport http --scope user mindhall https://mcp.getmindhall.co
 
 Then type `/mcp` in Claude Code, choose mindhall and sign in.
 
-**Cursor:** add this to `~/.cursor/mcp.json`, then use the sign-in option in Cursor's MCP settings.
+**Grok Build (formerly Cursor):** add this to `~/.cursor/mcp.json`. Mindhall then appears under **Customize** in the sidebar; sign in when Grok Build asks.
 
 ```json
 {
@@ -153,7 +153,7 @@ Not on their own. Each keeps its own memory. Mindhall is one memory both read an
 
 Importing copies your memories once. After that the two drift apart again. Mindhall stays shared, so there's nothing to copy.
 
-### Does it work with Claude Code, Cursor and Codex?
+### Does it work with Claude Code, Grok Build (formerly Cursor) and Codex?
 
 Yes. They connect over MCP the same way as ChatGPT and Claude, and all of them read and write the same memory. Keep instructions for one repository in CLAUDE.md or AGENTS.md, and use Mindhall for what every AI should know: projects, next steps, dates and decisions.
 
@@ -205,7 +205,7 @@ The dashboard loads nothing from other sites and never sends its address on, so 
 
 ### Use it with an AI app on the same computer
 
-Claude Desktop, Claude Code, Cursor and other apps that run on your computer can start Mindhall themselves as a local (stdio) server: no address, no secret and no tunnel, and the same memory file as your Hermes agents. It needs Python with the MCP SDK (`mcp>=2,<3`). Replace `/path/to/mindhall` with the folder that holds `mcp_server.py`, and if your Python with the MCP SDK isn't the default `python3`, give its full path instead.
+Claude Desktop, Claude Code, Grok Build (formerly Cursor) and other apps that run on your computer can start Mindhall themselves as a local (stdio) server: no address, no secret and no tunnel, and the same memory file as your Hermes agents. It needs Python with the MCP SDK (`mcp>=2,<3`). Replace `/path/to/mindhall` with the folder that holds `mcp_server.py`, and if your Python with the MCP SDK isn't the default `python3`, give its full path instead.
 
 **Claude Code:**
 
@@ -213,7 +213,7 @@ Claude Desktop, Claude Code, Cursor and other apps that run on your computer can
 claude mcp add --scope user --env MINDHALL_MCP_TRANSPORT=stdio mindhall -- python3 /path/to/mindhall/mcp_server.py
 ```
 
-**Claude Desktop** (Settings → Developer → Edit Config) **or Cursor** (`~/.cursor/mcp.json`):
+**Claude Desktop** (Settings → Developer → Edit Config) **or Grok Build** (`~/.cursor/mcp.json`):
 
 ```json
 {
@@ -281,7 +281,7 @@ CI also runs the suite in three time zones and on Python 3.9. [AGENTS.md](AGENTS
 ## Coming next
 
 - Memory provider mode, for people who want Mindhall as their Hermes agent's main memory
-- More step-by-step guides, starting with Cursor and Codex
+- More step-by-step guides, starting with Grok Build and Codex
 
 ## Community
 
