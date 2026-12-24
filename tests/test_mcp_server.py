@@ -52,6 +52,35 @@ def test_tools_take_steps_and_project_memories(server):
     assert [r["by"] for r in readers] == ["ChatGPT"]                  # the reader is named by its app
 
 
+@pytest.mark.parametrize("reported", ["Cursor", "cursor-vscode", "Grok Build", "grok-build"])
+def test_grok_build_signs_with_its_new_name(server, reported):
+    server.mindhall_add_note("Prefers short answers", ctx(reported))
+    server.mindhall_read(ctx(reported))
+    everything = server.mind.everything()
+    assert everything["about"][0]["by"] == "Grok Build"
+    assert [r["by"] for r in everything["readers"]] == ["Grok Build"]
+
+
+def test_other_apps_keep_their_names(server):
+    names = {"claude-code": "Claude Code", "claude-ai": "Claude", "chatgpt": "ChatGPT", "openai-mcp": "ChatGPT",
+             "codex-mcp-client": "Codex", "gemini-cli": "Gemini", "Grok": "Grok"}
+    assert {raw: server.app_name(ctx(raw)) for raw in names} == names
+
+
+def test_an_app_switched_off_as_cursor_stays_off_as_grok_build(server):
+    server.mind.set_ai_on("Cursor", False, "You")
+    for call in (lambda: server.mindhall_read(ctx("Cursor")),
+                 lambda: server.mindhall_add_note("x", ctx("Cursor"))):
+        with pytest.raises(server.ToolError):
+            call()
+    server.mindhall_read(ctx("claude-ai"))                            # other apps aren't affected
+    server.mind.set_ai_on("Cursor", True, "You")                      # switched back on under the old name
+    server.mindhall_read(ctx("Cursor"))
+    server.mind.set_ai_on("Grok Build", False, "You")                 # and the new name has its own switch
+    with pytest.raises(server.ToolError):
+        server.mindhall_read(ctx("Cursor"))
+
+
 def test_the_read_tool_offers_setup_on_an_empty_mind(server):
     assert server.mindhall_read(ctx())["setup"].startswith("Mindhall: the user's shared mind is empty")
 
