@@ -404,7 +404,7 @@ def test_setup_adds_chatgpt_from_its_directory_with_the_address_as_fallback():
     listing = "https://chatgpt.com/plugins/plugin_asdk_app_6b0592ee05bc81919a9f021c525becf6"
     assert f'listing: "{listing}",' in PAGE
     assert 'href: app.listing, target: "_blank", rel: "noreferrer noopener" }, "Add to " + app.name' in PAGE
-    assert '"Select **Install plugin**.",' in PAGE
+    assert '"Select **Connect**.",' in PAGE
     # pasting the address is one click away, and back again; the choice is remembered for that app only
     assert 'link("Use the address instead", () => { setupMem.manual = app.id;' in PAGE
     assert 'link("Add from the directory instead", () => { setupMem.manual = null;' in PAGE
@@ -533,3 +533,14 @@ def test_about_you_is_one_list_with_search_once_there_are_many():
     assert "const ABOUT_SEARCH_FROM = 10;" in PAGE and "const many = state.about.length > ABOUT_SEARCH_FROM;" in PAGE
     assert 'aboutSearch.addEventListener("input", () => { aboutQuery = aboutSearch.value; filterMemories(); });' in PAGE
     assert ".mem-row[hidden], .mem-none[hidden] { display: none; }" in PAGE
+
+
+def test_setup_steps_use_the_menu_names_people_see():
+    """Claude moved connectors to its Plugins page (20 Nov 2026), and ChatGPT's plugin page has an Add button."""
+    apps = PAGE[PAGE.index("const SETUP_APPS = ["):PAGE.index("const SETUP_IDS")]
+    assert 'open: "https://claude.ai/plugins"' in apps
+    assert "In Claude, open **Plugins**. Select **Add**, then **Add custom connector**." in apps
+    assert "Open **chatgpt.com/plugins**, select **Add**, then **Add custom MCP server**." in apps
+    assert "Paste the address as the **Server URL** and select **Continue**." in apps
+    assert "Rename it to **Mindhall**, keep **OAuth** and **Claude’s OAuth client (CIMD)**, then select **Add**." in apps
+    assert "Customize" not in apps and "**+" not in apps and "published identity" not in apps
