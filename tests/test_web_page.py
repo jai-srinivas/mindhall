@@ -404,7 +404,7 @@ def test_setup_adds_chatgpt_from_its_directory_with_the_address_as_fallback():
     listing = "https://chatgpt.com/plugins/plugin_asdk_app_6b0592ee05bc81919a9f021c525becf6"
     assert f'listing: "{listing}",' in PAGE
     assert 'href: app.listing, target: "_blank", rel: "noreferrer noopener" }, "Add to " + app.name' in PAGE
-    assert '"Select **Install plugin**.",' in PAGE
+    assert '"Select **Connect**.",' in PAGE
     # pasting the address is one click away, and back again; the choice is remembered for that app only
     assert 'link("Use the address instead", () => { setupMem.manual = app.id;' in PAGE
     assert 'link("Add from the directory instead", () => { setupMem.manual = null;' in PAGE
