@@ -543,4 +543,6 @@ def test_setup_steps_use_the_menu_names_people_see():
     assert "Open **chatgpt.com/plugins**, select **Add**, then **Add custom MCP server**." in apps
     assert "Paste the address as the **Server URL** and select **Continue**." in apps
     assert "Rename it to **Mindhall**, keep **OAuth** and **Claude’s OAuth client (CIMD)**, then select **Add**." in apps
-    assert "Customize" not in apps and "**+" not in apps and "published identity" not in apps
+    assert "In Grok, open **Settings → Connect Apps**. Scroll down and select **Add a custom connector**." in apps
+    assert "paste the address in the **Server URL** field and click **Add MCP**." in apps
+    assert "Customize" not in apps and "**+" not in apps and "published identity" not in apps and "New Connector" not in apps

@@ -73,7 +73,7 @@ These guides are for the hosted version. For your own server, see [Self-hosting]
 | Claude Code | One command, then sign in with `/mcp` | [Connect Claude Code](https://getmindhall.com/integrations/claude-code/) |
 | Grok Build (formerly Cursor) | One entry in `mcp.json` | [Docs: Grok Build](https://getmindhall.com/docs/#cursor) |
 | Codex | One command, then `codex mcp login` | [Docs: Codex](https://getmindhall.com/docs/#codex) |
-| Grok | Custom connector at grok.com/connectors | [Connect Grok](https://getmindhall.com/integrations/grok/) |
+| Grok | Custom connector, in Grok under Settings → Connect Apps | [Connect Grok](https://getmindhall.com/integrations/grok/) |
 | Hermes Agent | The Mindhall plugin | [Install the Hermes plugin](#install-the-hermes-plugin) |
 | Any other MCP app | Custom connector with sign-in | [Docs: other apps](https://getmindhall.com/docs/#other) |
 
